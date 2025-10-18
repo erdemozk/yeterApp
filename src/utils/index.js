@@ -1,41 +1,20 @@
 import { Notifier, NotifierComponents } from 'react-native-notifier';
 
-const notifyError = (title = 'An error occurred', description) =>
+const notify = (alertType, title, description) =>
   Notifier.showNotification({
-    title: title,
+    title,
     description: description || null,
     Component: NotifierComponents.Alert,
     componentProps: {
-      alertType: 'error',
+      alertType,
     },
   });
 
-const notifySuccess = (title = 'Success', description) =>
-  Notifier.showNotification({
-    title: title,
-    description: description || null,
-    Component: NotifierComponents.Alert,
-    componentProps: {
-      alertType: 'success',
-    },
-  });
+export const notifyError = (title = 'An error occurred', description) =>
+  notify('error', title, description);
 
-const notifyInfo = (title = 'Information', description) =>
-  Notifier.showNotification({
-    title: title,
-    description: description || null,
-    Component: NotifierComponents.Alert,
-    componentProps: {
-      alertType: 'info',
-    },
-  });
+export const notifySuccess = (title = 'Success', description) =>
+  notify('success', title, description);
 
-const writeToAsyncStorage = async (key, value) => {
-  try {
-    await AsyncStorage.setItem(key, JSON.stringify(value));
-  } catch (error) {
-    notifyError(null, error);
-  }
-};
-
-export { notifyError, notifySuccess, notifyInfo, writeToAsyncStorage };
+export const notifyInfo = (title = 'Information', description) =>
+  notify('info', title, description);

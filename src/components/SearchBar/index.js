@@ -25,4 +25,4 @@ const SearchBar = ({ searchWord, setSearchWord }) => (
   </View>
 );
 
-export default SearchBar;
+export default React.memo(SearchBar);

@@ -1,6 +1,4 @@
-import color from './color';
-import defaultList from './defaultList';
+export { default as color } from './color';
+export { default as defaultList } from './defaultList';
 
-const WELCOME_SHOWN_KEY = '@yeter_welcome_shown';
-
-export {color, defaultList, WELCOME_SHOWN_KEY};
+export const WELCOME_SHOWN_KEY = '@yeter_welcome_shown';

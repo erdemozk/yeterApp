@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Alert,
   Keyboard,
@@ -21,66 +21,85 @@ const HomePage = () => {
   const [selectMode, setSelectMode] = useState(false);
   const [selectedWords, setSelectedWords] = useState([]);
 
-  const prepareData = data => {
-    const result = data.map((item, index) => {
-      return {
-        id: index,
-        title: item,
-      };
-    });
+  const prepareData = useCallback(data => {
+    const result = data.map((item, index) => ({
+      id: index,
+      title: item,
+    }));
     setWords(result);
-  };
-
-  const initialDefaultWords = async () => {
-    await YeterNative.getWords().then(async data => {
-      if (data.length === 0) {
-        defaultList.forEach(async item => {
-          await YeterNative.addWord(item);
-        });
-        await YeterNative.getWords().then(data => prepareData(data));
-      } else {
-        prepareData(data);
-      }
-    });
-  };
+  }, []);
 
   useEffect(() => {
+    const initialDefaultWords = async () => {
+      try {
+        let wordsList = await YeterNative.getWords();
+        if (wordsList.length === 0) {
+          wordsList = await YeterNative.addWords(defaultList);
+        }
+        prepareData(wordsList);
+      } catch (e) {
+        notifyError('Failed to initialize word list', e.message);
+      }
+    };
+
     initialDefaultWords();
-  }, []);
+  }, [prepareData]);
 
   const addWord = () =>
     Alert.prompt('Add Word', null, async text => {
-      if (text && text.length > 0 && !words.some(word => word.title === text)) {
-        try {
-          const data = await YeterNative.addWord(text.toLowerCase());
-          prepareData(data);
-          notifySuccess(`${text.toLowerCase()} added`);
-        } catch (error) {
-          notifyError(null, error);
+      if (!text || text.length === 0) return;
+      try {
+        const lowercasedText = text.toLowerCase();
+        const data = await YeterNative.addWord(lowercasedText);
+        if (data.length > words.length) {
+          notifySuccess(`'${lowercasedText}' added`);
+        } else {
+          notifyInfo(`'${lowercasedText}' already exists`);
         }
-      } else notifyInfo('Word already exists');
+        prepareData(data);
+      } catch (error) {
+        notifyError('Failed to add word', error.message);
+      }
     });
 
   const deleteWord = item =>
-    Alert.alert('Are you sure?', `Do you want to delete ${item.title} word?`, [
+    Alert.alert('Are you sure?', `Do you want to delete '${item.title}'?`, [
       {
         text: 'Cancel',
-        onPress: () => console.log('Cancelled'),
         style: 'cancel',
       },
       {
         text: 'Delete',
         style: 'destructive',
         onPress: async () => {
-          await YeterNative.removeWord(item.title)
-            .then(data => {
-              prepareData(data);
-              notifyInfo(`${item.title} deleted`);
-            })
-            .catch(e => notifyError(null, e));
+          try {
+            const data = await YeterNative.removeWord(item.title);
+            prepareData(data);
+            notifyInfo(`'${item.title}' deleted`);
+          } catch (e) {
+            notifyError('Failed to delete word', e.message);
+          }
         },
       },
     ]);
+
+  const renderItem = useCallback(
+    ({ item }) => (
+      <WordItem
+        item={item}
+        deleteWord={deleteWord}
+        selectMode={selectMode}
+        setSelectMode={setSelectMode}
+        selectedWords={selectedWords}
+        setSelectedWords={setSelectedWords}
+      />
+    ),
+    [deleteWord, selectMode, selectedWords],
+  );
+
+  const filteredWords = searchWord
+    ? words.filter(word => word.title.includes(searchWord.toLowerCase()))
+    : words;
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -103,21 +122,9 @@ const HomePage = () => {
         <FlatList
           style={{ flex: 1 }}
           contentContainerStyle={{ paddingVertical: 10 }}
-          data={
-            searchWord?.length > 0
-              ? words.filter(word => word.title.includes(searchWord))
-              : words
-          }
-          renderItem={({ item }) => (
-            <WordItem
-              item={item}
-              deleteWord={deleteWord}
-              selectMode={selectMode}
-              setSelectMode={setSelectMode}
-              selectedWords={selectedWords}
-              setSelectedWords={setSelectedWords}
-            />
-          )}
+          data={filteredWords}
+          renderItem={renderItem}
+          keyExtractor={item => item.id.toString()}
           onScrollBeginDrag={Keyboard.dismiss}
         />
         <AddButton onPress={addWord} />

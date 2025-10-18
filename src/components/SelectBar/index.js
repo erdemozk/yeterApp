@@ -1,7 +1,7 @@
 import React from 'react';
 import style from './style';
 import { useTheme } from '@hooks';
-import { notifyInfo } from 'utils';
+import { notifyInfo, notifyError } from 'utils';
 import { View, Text, Alert, NativeModules } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
@@ -14,7 +14,7 @@ const SelectBar = ({
   selectedWords,
   setSelectedWords,
 }) => {
-  const handleDelete = async () =>
+  const handleDelete = () =>
     Alert.alert('Are you sure?', 'Selected words will be deleted', [
       {
         text: 'Cancel',
@@ -24,15 +24,16 @@ const SelectBar = ({
         text: 'Delete',
         style: 'destructive',
         onPress: async () => {
-          selectedWords.forEach(async word => {
-            await YeterNative.removeWord(word.title);
-          });
-          await YeterNative.getWords().then(data => {
-            prepareData(data);
+          try {
+            const wordsToRemove = selectedWords.map(word => word.title);
+            const updatedWords = await YeterNative.removeWords(wordsToRemove);
+            prepareData(updatedWords);
             setSelectMode(false);
             setSelectedWords([]);
-          });
-          notifyInfo('Selected words deleted');
+            notifyInfo('Selected words deleted');
+          } catch (e) {
+            notifyError('Failed to delete words', e.message);
+          }
         },
       },
     ]);
@@ -92,4 +93,4 @@ const SelectBar = ({
   );
 };
 
-export default SelectBar;
+export default React.memo(SelectBar);

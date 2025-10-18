@@ -58,10 +58,9 @@ extension MessageFilterExtension: ILMessageFilterQueryHandling, ILMessageFilterC
             }
         }
 
-        // When ML is ready to use, this block will be enabled
-        //if (sentimentPredictor.predictedLabel(for: messageBody) == "positive") {
-        //  return (.junk, .none)
-        //}
+        if (sentimentPredictor.predictedLabel(for: messageBody) == "positive") {
+          return (.junk, .none)
+        }
 
         return (.allow, .none)
     }

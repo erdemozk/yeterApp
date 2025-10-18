@@ -15,8 +15,11 @@ class YeterNative: RCTEventEmitter {
     @objc(addWord:withResolver:withRejecter:)
     func addWord(word: NSString, resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
         var wordsList = userDefaults.array(forKey: "words") as? [String] ?? []
-        wordsList.append(word as String)
-        userDefaults.set(wordsList, forKey: "words")
+        let newWord = word as String
+        if !wordsList.contains(newWord) {
+            wordsList.append(newWord)
+            userDefaults.set(wordsList, forKey: "words")
+        }
         resolve(wordsList)
     }
 
@@ -32,5 +35,28 @@ class YeterNative: RCTEventEmitter {
         wordsList.removeAll { $0 == word as String }
         userDefaults.set(wordsList, forKey: "words")
         resolve(wordsList)
+    }
+
+    @objc(addWords:withResolver:withRejecter:)
+    func addWords(words: [NSString], resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+        var wordsList = userDefaults.array(forKey: "words") as? [String] ?? []
+        let wordsToAdd = words.map { $0 as String }
+        wordsList.append(contentsOf: wordsToAdd)
+        let uniqueWordsList = Array(Set(wordsList))
+        userDefaults.set(uniqueWordsList, forKey: "words")
+        resolve(uniqueWordsList)
+    }
+
+    @objc(removeWords:withResolver:withRejecter:)
+    func removeWords(words: [NSString], resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+        var wordsList = userDefaults.array(forKey: "words") as? [String] ?? []
+        let wordsToRemove = Set(words.map { $0 as String })
+        wordsList.removeAll { wordsToRemove.contains($0) }
+        userDefaults.set(wordsList, forKey: "words")
+        resolve(wordsList)
+    }
+  
+    override func supportedEvents() -> [String]! {
+        return []
     }
 }

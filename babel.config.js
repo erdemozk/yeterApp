@@ -11,6 +11,7 @@ module.exports = {
           utils: './src/utils',
           elements: './src/elements',
           screens: './src/screens',
+          assets: './src/assets'
         },
       },
     ],

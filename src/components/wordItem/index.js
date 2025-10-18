@@ -1,3 +1,4 @@
+import React from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import { useTheme } from '@hooks';
 import style from './style';
@@ -10,13 +11,13 @@ const WordItem = ({
   setSelectMode,
   setSelectedWords,
 }) => {
+  const isSelected =
+    selectMode && selectedWords.some(word => word.id === item.id);
+
   const TextItem = ({ item }) => (
     <Text
       style={{
-        color:
-          selectMode && selectedWords.indexOf(item) !== -1
-            ? useTheme('selectedColor')
-            : useTheme('textColor'),
+        color: isSelected ? useTheme('selectedColor') : useTheme('textColor'),
       }}>
       {item.title}
     </Text>
@@ -30,16 +31,14 @@ const WordItem = ({
 
   const handleOnPress = () => {
     if (selectMode) {
-      if (selectedWords.filter(word => word.id === item.id).length) {
-        const newSelectedWords = selectedWords.filter(
-          word => word.id !== item.id,
-        );
-        setSelectedWords(newSelectedWords);
+      if (isSelected) {
+        setSelectedWords(selectedWords.filter(word => word.id !== item.id));
       } else {
-        const newSelectedWords = [...selectedWords, item];
-        setSelectedWords(newSelectedWords);
+        setSelectedWords([...selectedWords, item]);
       }
-    } else deleteWord(item);
+    } else {
+      deleteWord(item);
+    }
   };
 
   return (
@@ -49,10 +48,9 @@ const WordItem = ({
       style={[
         style.itemWrapper,
         {
-          borderColor:
-            selectMode && selectedWords.indexOf(item) !== -1
-              ? useTheme('selectedColor')
-              : useTheme('touchBorder'),
+          borderColor: isSelected
+            ? useTheme('selectedColor')
+            : useTheme('touchBorder'),
           backgroundColor: useTheme('touchBackground'),
         },
       ]}>
@@ -61,4 +59,4 @@ const WordItem = ({
   );
 };
 
-export default WordItem;
+export default React.memo(WordItem);
