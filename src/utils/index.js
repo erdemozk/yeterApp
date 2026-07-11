@@ -1,5 +1,7 @@
 import { Notifier, NotifierComponents } from 'react-native-notifier';
 
+export { t, locale } from './i18n';
+
 const notify = (alertType, title, description) =>
   Notifier.showNotification({
     title,

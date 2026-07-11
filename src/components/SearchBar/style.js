@@ -1,19 +1,22 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet } from 'react-native';
 
 export default StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
+    height: 48,
+    borderWidth: 1,
+    borderRadius: 12,
     marginHorizontal: 10,
-    justifyContent: 'flex-end',
+    marginVertical: 8,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  icon: {
+    marginRight: 8,
   },
   textInput: {
-    height: 54,
-    fontSize: 14,
-    width: '100%',
-    borderWidth: 1,
-    borderRadius: 4,
-    marginVertical: 10,
-    paddingHorizontal: 10,
+    flex: 1,
+    fontSize: 15,
+    height: '100%',
   },
 });

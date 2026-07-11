@@ -1,38 +1,37 @@
 import React from 'react';
 import style from './style';
 import { useTheme } from '@hooks';
-import { notifyInfo, notifyError } from 'utils';
-import { View, Text, Alert, NativeModules } from 'react-native';
+import { t, notifyInfo, notifyError } from 'utils';
+import { View, Text, Alert } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-
-const { YeterNative } = NativeModules;
 
 const SelectBar = ({
   words,
   prepareData,
+  removeWords,
   setSelectMode,
   selectedWords,
   setSelectedWords,
 }) => {
   const handleDelete = () =>
-    Alert.alert('Are you sure?', 'Selected words will be deleted', [
+    Alert.alert(t('common.areYouSure'), t('select.deleteSelectedConfirm'), [
       {
-        text: 'Cancel',
+        text: t('common.cancel'),
         style: 'cancel',
       },
       {
-        text: 'Delete',
+        text: t('common.delete'),
         style: 'destructive',
         onPress: async () => {
           try {
             const wordsToRemove = selectedWords.map(word => word.title);
-            const updatedWords = await YeterNative.removeWords(wordsToRemove);
+            const updatedWords = await removeWords(wordsToRemove);
             prepareData(updatedWords);
             setSelectMode(false);
             setSelectedWords([]);
-            notifyInfo('Selected words deleted');
+            notifyInfo(t('select.wordsDeleted'));
           } catch (e) {
-            notifyError('Failed to delete words', e.message);
+            notifyError(t('select.deleteWordsFailed'), e.message);
           }
         },
       },
@@ -68,7 +67,7 @@ const SelectBar = ({
             fontSize: 14,
             color: useTheme('textColor'),
           }}>
-          Selected Word {`${selectedWords.length}`}
+          {t('select.selected', { count: selectedWords.length })}
         </Text>
       </View>
       <View style={style.rightSideContainer}>

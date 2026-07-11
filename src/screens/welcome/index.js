@@ -11,6 +11,7 @@ import {
   Animated,
   Linking,
 } from 'react-native';
+import { t } from 'utils';
 import { useTheme } from '@hooks';
 import { WELCOME_SHOWN_KEY } from '_constants';
 import { useNavigation } from '@react-navigation/native';
@@ -199,7 +200,7 @@ const WelcomePage = () => {
               styles.mainTitle,
               { color: isDarkMode ? 'white' : 'black' },
             ]}>
-            How to Setup
+            {t('welcome.howToSetup')}
           </Text>
         )}
         <FlatList
@@ -226,10 +227,12 @@ const WelcomePage = () => {
               <TouchableOpacity
                 style={styles.settingsButton}
                 onPress={openSettings}>
-                <Text style={styles.settingsButtonText}>Go to Settings</Text>
+                <Text style={styles.settingsButtonText}>
+                  {t('welcome.goToSettings')}
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.button} onPress={onGetStarted}>
-                <Text style={styles.buttonText}>Get Started</Text>
+                <Text style={styles.buttonText}>{t('welcome.getStarted')}</Text>
               </TouchableOpacity>
             </View>
           )}

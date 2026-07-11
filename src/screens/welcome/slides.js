@@ -1,42 +1,41 @@
+import { t } from 'utils';
+
 export default [
   {
     key: '0',
     isSpecial: true,
-    title: 'Welcome to Yeter',
+    title: t('welcome.welcomeTitle'),
     sections: [
       {
         icon: 'shield-account',
-        title: 'Secure and Private',
+        title: t('welcome.secSecure'),
       },
       {
         icon: 'open-source-initiative',
-        title: 'Open Source Project',
+        title: t('welcome.secOpenSource'),
       },
       {
         icon: 'square-edit-outline',
-        title: 'Easy to Use and Customizable',
+        title: t('welcome.secCustomizable'),
       },
     ],
   },
   {
     key: '1',
-    title: 'Go to Settings',
-    description:
-      'On your iPhone, go to the Settings app and scroll down, then tap on Messages to open its settings.',
+    title: t('welcome.slide1Title'),
+    description: t('welcome.slide1Desc'),
     image: require('assets/image1.png'),
   },
   {
     key: '2',
-    title: 'Find Message Filtering',
-    description:
-      'Within the Messages settings, locate and tap on Unknown & Spam.',
+    title: t('welcome.slide2Title'),
+    description: t('welcome.slide2Desc'),
     image: require('assets/image2.png'),
   },
   {
     key: '3',
-    title: 'Enable Yeter',
-    description:
-      'Toggle on the Filter Unknown Senders switch if it’s not already enabled. In the SMS Filtering section, select Yeter.',
+    title: t('welcome.slide3Title'),
+    description: t('welcome.slide3Desc'),
     image: require('assets/image3.png'),
   },
 ];
