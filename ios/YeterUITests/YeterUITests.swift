@@ -11,8 +11,10 @@ class YeterUITestCase: XCTestCase {
     }
 
     /// `skipOnboarding` overrides the stored flag for the whole run, so a test that finishes
-    /// the introduction must not use it.
-    func launch(reset: Bool = true, skipOnboarding: Bool = true) {
+    /// the introduction must not use it. `wordList` stands in for the list on GitHub;
+    /// without it the app stays offline.
+    func launch(reset: Bool = true, skipOnboarding: Bool = true, wordList: String? = nil) {
+        app.launchEnvironment["WORDLIST_URL"] = wordList.map { "data:application/json;base64," + Data($0.utf8).base64EncodedString() } ?? ""
         app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
         if skipOnboarding { app.launchArguments += ["-onboardingShown", "YES"] }
         if reset { app.launchArguments.append("--reset-store") }
@@ -38,6 +40,13 @@ class YeterUITestCase: XCTestCase {
         return verdict.label
     }
 
+    /// How many words a new install starts with. Read from the file, which changes often.
+    let published: Int = {
+        let file = URL(fileURLWithPath: #filePath).appending(path: "../../../wordlist.json").standardizedFileURL
+        let list = try! JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! [String: [String]]
+        return list["words"]!.count
+    }()
+
     /// The number on the status card: how many words are blocked.
     func expectWordCount(_ count: Int, _ message: String, line: UInt = #line) {
         let card = app.descendants(matching: .any)["statusCard"].firstMatch
@@ -49,7 +58,7 @@ class YeterUITestCase: XCTestCase {
 final class WordListUITests: YeterUITestCase {
     func testAddsAWordOnceAndRejectsShortOnes() {
         launch()
-        expectWordCount(18, "a new install starts with the 18 default words")
+        expectWordCount(published, "a new install starts with the published words")
 
         addWord("ÇEKİLİŞ")
         XCTAssert(app.staticTexts["çekiliş"].waitForExistence(timeout: 5), "added on top, in lowercase")
@@ -63,7 +72,41 @@ final class WordListUITests: YeterUITestCase {
         app.alerts.buttons["Tamam"].tap()
 
         launch(reset: false)
-        expectWordCount(19, "the word is still there after a restart")
+        expectWordCount(published + 1, "the word is still there after a restart")
+    }
+}
+
+final class WordListUpdateUITests: YeterUITestCase {
+    private let update = #"{"words": ["bahis", "yenibahis2027", "süperbonus"], "retired": ["aviator"]}"#
+
+    func testUpdatesTheListAndSaysWhatChanged() {
+        launch(wordList: update)
+        let news = app.alerts["Kelime listesi güncellendi"]
+        XCTAssert(news.waitForExistence(timeout: 10))
+        XCTAssert(news.staticTexts.containing(NSPredicate(format: "label CONTAINS 'yenibahis2027, süperbonus' AND label CONTAINS 'aviator'")).firstMatch.exists)
+
+        // Not dismissed: it must survive until the user has read it.
+        launch(reset: false)
+        XCTAssert(news.waitForExistence(timeout: 10))
+        news.buttons["Tamam"].tap()
+        expectWordCount(published + 1, "two new, one retired")
+        XCTAssert(app.staticTexts["yenibahis2027"].exists)
+        XCTAssertFalse(app.staticTexts["aviator"].exists)
+    }
+
+    func testUpdatesCanBeTurnedOff() {
+        launch()
+        toggleUpdates()
+
+        launch(reset: false, wordList: update)
+        expectWordCount(published, "no update while it is off")
+        toggleUpdates()
+        XCTAssert(app.alerts["Kelime listesi güncellendi"].waitForExistence(timeout: 10), "turning it on checks at once")
+    }
+
+    private func toggleUpdates() {
+        app.navigationBars.buttons["Diğer"].tap()
+        app.buttons.containing(NSPredicate(format: "label CONTAINS 'Listeyi Otomatik Güncelle'")).firstMatch.tap()
     }
 }
 
@@ -81,13 +124,13 @@ final class ListToolsUITests: YeterUITestCase {
 
     func testStatusCardFoldsWhileTheListIsScrolled() {
         launch()
-        expectWordCount(18, "starts open")
+        expectWordCount(published, "starts open")
         let card = app.descendants(matching: .any)["statusCard"].firstMatch
         let open = card.frame.height
         XCTAssertGreaterThan(open, 150)
 
         app.staticTexts["freespin"].swipeUp()
-        expectWordCount(18, "says the same when folded")
+        expectWordCount(published, "says the same when folded")
         XCTAssertEqual(card.frame.height, 60, accuracy: 1, "a slim bar once the list is scrolled")
 
         while !app.staticTexts["bahis"].isHittable { app.swipeDown() }
@@ -106,7 +149,7 @@ final class ListToolsUITests: YeterUITestCase {
         let confirm = app.sheets.buttons["Sil"].exists ? app.sheets.buttons["Sil"] : app.buttons.matching(identifier: "Sil").element(boundBy: 1)
         XCTAssert(confirm.waitForExistence(timeout: 5))
         confirm.tap()
-        expectWordCount(16, "two words are gone")
+        expectWordCount(published - 2, "two words are gone")
         XCTAssertFalse(app.staticTexts["bahis"].exists)
     }
 }

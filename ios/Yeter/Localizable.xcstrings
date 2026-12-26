@@ -257,24 +257,24 @@
         }
       }
     },
-    "home.defaultsUpdated": {
+    "home.listAdded %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Default list improved"
+            "value": "Now blocked: %@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Varsayılan liste iyileştirildi"
+            "value": "Artık engelleniyor: %@"
           }
         }
       }
     },
-    "home.defaultsUpdatedDetail %@": {
+    "home.listRemoved %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -287,6 +287,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Normal mesajları da engelledikleri için kaldırıldı: %@"
+          }
+        }
+      }
+    },
+    "home.listUpdated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Word list updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelime listesi güncellendi"
           }
         }
       }
@@ -372,6 +389,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yeter"
+          }
+        }
+      }
+    },
+    "home.updateList": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update List Automatically"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listeyi Otomatik Güncelle"
+          }
+        }
+      }
+    },
+    "home.updateListDetail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads new gambling words from GitHub"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni bahis kelimelerini GitHub'dan indirir"
           }
         }
       }

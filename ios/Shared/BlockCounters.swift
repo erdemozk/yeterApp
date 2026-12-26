@@ -5,9 +5,9 @@ import Security
 ///
 /// The filter extension cannot write to the App Group container on a device, so
 /// it writes to a keychain item in the App Group's access group instead. Whether
-/// the filter sandbox allows that is undocumented and still being tested (see
-/// STATS_DENEYI.md); the UserDefaults copy only works on the simulator. Because
-/// both can stay at zero, the UI must never present zero as a fact.
+/// the filter sandbox allows that is undocumented and not yet confirmed on a
+/// device; the UserDefaults copy only works on the simulator. Because both can
+/// stay at zero, the UI must never present zero as a fact.
 struct BlockCounters: Codable, Equatable {
     var total = 0
     var byKeyword = 0

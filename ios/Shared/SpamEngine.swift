@@ -45,7 +45,9 @@ struct SpamEngine {
         let nearest = nearestSample(to: text)
         if nearest == .ham { return SpamVerdict(isJunk: false, reason: .userHam) }
 
-        if let word = blockWords.first(where: { Self.matches($0, text: text, tokens: tokens) }) {
+        if let word = blockWords.first(where: {
+            Self.matches($0, text: text, tokens: tokens) && !Self.isOnlyInWarning($0, text: text)
+        }) {
             return SpamVerdict(isJunk: true, reason: .keyword, match: word)
         }
 
@@ -71,6 +73,20 @@ struct SpamEngine {
             return tokens.contains(needle)
         }
         return text.contains(needle)
+    }
+
+    /// "yasa dışı bahis", also "yasadışı", "yasa dışı kumar ve bahis". The words
+    /// allowed in between are listed, so "yasa dışı değil, bahis yap" is no warning.
+    private static let warning = "yasa[ -]?disi(?:[ /,-]+(?:sanal|canli|online|kumar|sans|oyun[a-z]*|ve|veya|ya|da))*[ /,-]+bahis"
+
+    /// Banks and the police warn about illegal betting, so "bahis" says nothing
+    /// there. Only that mention is ignored: it still counts elsewhere in the
+    /// message, and the other words and the model still decide. A word that names
+    /// the warning itself, like "yasa dışı bahis", keeps matching.
+    static func isOnlyInWarning(_ word: String, text: String) -> Bool {
+        let needle = TextNormalizer.normalize(word)
+        guard needle.hasPrefix("bahis") else { return false }
+        return !text.replacingOccurrences(of: warning, with: "", options: .regularExpression).contains(needle)
     }
 
     // MARK: - Similarity to the user's own examples

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this app is
 
-Yeter is an **iOS SMS spam filter** for Turkish gambling and betting spam (see `ios/Shared/DefaultWords.swift` and `yeterMLData.json` for examples). The SwiftUI app is only a management UI; the filtering happens in a native **Message Filter Extension**, which the OS invokes for messages from unknown senders. There are no third-party dependencies.
+Yeter is an **iOS SMS spam filter** for Turkish gambling and betting spam (see `wordlist.json` and `yeterMLData.json` for examples). The SwiftUI app is only a management UI; the filtering happens in a native **Message Filter Extension**, which the OS invokes for messages from unknown senders. There are no third-party dependencies.
 
 It was a React Native app up to commit `aebaf56`. People update from that version in place, so keep the bundle id `com.ozkokdev.yeter`, the App Group and its keys, and the flag migration in `Onboarding.swift`.
 
@@ -25,14 +25,13 @@ Add `-only-testing:YeterUITests/<Class>/<method>` to run one UI test. The minimu
 The decision logic lives once, in **`ios/Shared/`**, and is compiled into every target that needs it:
 
 - `TextNormalizer` — the single text normalization (case, Turkish accents, look-alike and invisible characters, leetspeak, split letters). Keyword matching, the model and model training all use it. **Changing it means retraining the model.**
-- `SpamEngine` — the whole decision, in order: allowed word → message like one the user marked safe → blocked word → message like one the user marked spam → ML model at `SpamModel.threshold`. Words of up to 4 characters match whole words only, so `bet` does not hit "sohbet"; longer words match anywhere.
+- `SpamEngine` — the whole decision, in order: allowed word → message like one the user marked safe → blocked word → message like one the user marked spam → ML model at `SpamModel.threshold`. Words of up to 4 characters match whole words only, so `bet` does not hit "sohbet"; longer words match anywhere. `bahis` does not count inside "yasa dışı bahis", which banks and the police use in warnings.
 - `SpamModel` — the bundled classifier and its threshold. Tuned by `ml/`; change them together.
-- `SharedStore` — the App Group `UserDefaults` (`group.com.ozkokdev.yeter.appgroup`): `words`, `allowWords`, `defaultsVersion`, and `reportedSpam` (messages the user labelled, `[{text, label}]`, at most 500; the key name is historical).
-- `WordList` — adding, removing, seeding and searching the two word lists.
-- `DefaultWords` — the default and retired words. Raise `version` when `retired` changes. `ml/generate.js` reads the current list from this file.
+- `SharedStore` — the App Group `UserDefaults` (`group.com.ozkokdev.yeter.appgroup`): `words`, `allowWords`, `offeredWords` and `retiredWords` (published words already handled), and `reportedSpam` (messages the user labelled, `[{text, label}]`, at most 500; the key name is historical).
+- `WordList` — adding, removing and searching the two word lists, and `apply`, which merges a published list: each word is added or dropped once, so the user's own edits stay. `PublishedWords` validates `wordlist.json`.
 - `BlockCounters` — junked-message totals, never content. See the restriction below.
 
-**The filter extension cannot write to the App Group on a device.** iOS drops the writes silently; reads work, and the simulator allows both, which is misleading. Never design a feature that needs data from the filter extension. The counters are written to a shared keychain item as an open experiment (`STATS_DENEYI.md`), so a total of 0 means "unknown" and the UI must not present it as a fact.
+**The filter extension cannot write to the App Group on a device.** iOS drops the writes silently; reads work, and the simulator allows both, which is misleading. Never design a feature that needs data from the filter extension. The counters are written to a shared keychain item as an open experiment (not yet confirmed on a device), so a total of 0 means "unknown" and the UI must not present it as a fact.
 
 Who uses what:
 
@@ -40,7 +39,7 @@ Who uses what:
 - **`ReportExtension`** — `ILClassificationUIExtension` for "Report Junk". Saves the message text as a spam sample and returns `.none`: there is no report destination, nothing leaves the device. The user enables it under Settings → Phone → SMS/Call Reporting. Not yet confirmed on a device.
 - **`Yeter`** — the SwiftUI app: edits the lists, tests messages, collects the messages people teach it and explains the setup.
 
-`WordList.seed` stores the default words on first install and removes the retired ones once per `DefaultWords.version`; it must be the first list call the app makes. A list the user emptied stays empty.
+**`wordlist.json`** (repository root) is the published word list. The app carries a copy and downloads the one on `main` at most once a day (`Model/WordListDownload.swift`: when the app opens, and by background app refresh, whose timing iOS decides). Pushing it changes users' filters without a review, and its address is fixed in installed versions: see README before editing or moving it. `AppStore.init` applies the bundled copy first; it must be the first list call the app makes. A list the user emptied stays empty.
 
 Each bundle has its own `PrivacyInfo.xcprivacy`; update it when code starts using another required-reason API.
 
@@ -53,4 +52,4 @@ Each bundle has its own `PrivacyInfo.xcprivacy`; update it when code starts usin
 - `Views/` — `HomeView`, `StatusCard` (stays above the list and folds into a slim bar while it is scrolled; on iOS 17 it is the first list section), `TesterView`, `WelcomeView`, `SetupPicture` (the setup screens, drawn). System components and semantic colours only.
 - Strings are in `Localizable.xcstrings` (English and Turkish). Add both languages.
 - `ios/Yeter` and `ios/YeterUITests` are synchronized folders: new files join the target on their own. Files in `ios/Shared` must be added to each target by hand.
-- UI tests pass `--reset-store` to start from a fresh install; the code behind it exists only in Debug builds.
+- UI tests pass `--reset-store` to start from a fresh install and set `WORDLIST_URL`, so they never use the network; the code behind both exists only in Debug builds.

@@ -47,14 +47,23 @@ struct HomeView: View {
         .alert(notice ?? "", isPresented: .init(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button("common.ok") {}
         }
-        .alert("home.defaultsUpdated", isPresented: .init(get: { !store.retiredWords.isEmpty }, set: { if !$0 { store.retiredWords = [] } })) {
+        .alert("home.listUpdated", isPresented: .init(get: { !store.listNews.isEmpty }, set: { if !$0 { store.dismissListNews() } })) {
             Button("common.ok") {}
         } message: {
-            Text("home.defaultsUpdatedDetail \(store.retiredWords.joined(separator: ", "))")
+            Text(listNewsText)
         }
         .sheet(isPresented: $isShowingGuide) {
             WelcomeView { isShowingGuide = false }
         }
+    }
+
+    private var listNewsText: String {
+        let news = store.listNews
+        let names = { (words: [String]) in words.prefix(12).joined(separator: ", ") + (words.count > 12 ? "…" : "") }
+        var lines: [String] = []
+        if !news.added.isEmpty { lines.append(String(localized: "home.listAdded \(names(news.added))")) }
+        if !news.removed.isEmpty { lines.append(String(localized: "home.listRemoved \(names(news.removed))")) }
+        return lines.joined(separator: "\n\n")
     }
 
     private func statusCard(isCollapsed: Bool) -> some View {
@@ -142,6 +151,13 @@ struct HomeView: View {
                     Button("common.select", systemImage: "checkmark.circle") { withAnimation { editMode = .active } }
                         .disabled(words.isEmpty)
                     Button("home.setupGuide", systemImage: "questionmark.circle") { isShowingGuide = true }
+                    Toggle(isOn: .init(get: { store.updatesWordList }, set: { isOn in
+                        store.updatesWordList = isOn
+                        if isOn { Task { await store.updateWordList(now: true) } }
+                    })) {
+                        Text("home.updateList")
+                        Text("home.updateListDetail")
+                    }
                     if store.counters.total > 0 {
                         Button("stats.reset", systemImage: "arrow.counterclockwise", role: .destructive) { isConfirmingReset = true }
                     }

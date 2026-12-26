@@ -16,7 +16,7 @@
 		443B4583129C948F4F3C67D6 /* TextNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83153C48AD64196F24CB991 /* TextNormalizer.swift */; };
 		4A4F2C6BCA5870D475952DBB /* ReportExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AD1019152FE5008C001E63AC /* ReportExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4D643E8825B3B5FB3E5A2011 /* MessageFilterExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = ADD378662B3242D9000AF629 /* MessageFilterExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		55ED59B154E4A02F2257472A /* DefaultWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = B601155A314E25EBA5E5B677 /* DefaultWords.swift */; };
+		4E2FCE7AA8BCB810E77CBDD6 /* wordlist.json in Resources */ = {isa = PBXBuildFile; fileRef = 57DB497B0A077FE97284B547 /* wordlist.json */; };
 		657DE01F97C3A9F23127485C /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D7671626667CF4BEB677DD /* SharedStore.swift */; };
 		68A855CBB5749B9A6D824CA3 /* SpamModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7393D85942C104D7A56FFE9F /* SpamModel.swift */; };
 		6CDBE591B85E30B64B3E517B /* WordList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8020B017589E81BFDF56AF95 /* WordList.swift */; };
@@ -70,7 +70,9 @@
 
 /* Begin PBXFileReference section */
 		0412162AFB7786F95FF9484D /* YeterUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = YeterUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1E12EEB9784E087126027AB9 /* Yeter-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Yeter-Info.plist"; sourceTree = "<group>"; };
 		44F902E7A3568E5D4C149AFF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		57DB497B0A077FE97284B547 /* wordlist.json */ = {isa = PBXFileReference; includeInIndex = 1; name = wordlist.json; path = ../wordlist.json; sourceTree = "<group>"; };
 		7393D85942C104D7A56FFE9F /* SpamModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpamModel.swift; sourceTree = "<group>"; };
 		7B7B2086BE4462C37DA52BA6 /* SpamEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpamEngine.swift; sourceTree = "<group>"; };
 		8020B017589E81BFDF56AF95 /* WordList.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WordList.swift; sourceTree = "<group>"; };
@@ -83,7 +85,6 @@
 		ADD3786A2B3242D9000AF629 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		ADFAFCBE2BB46B29006367FE /* YeterML.mlmodel */ = {isa = PBXFileReference; lastKnownFileType = file.mlmodel; path = YeterML.mlmodel; sourceTree = "<group>"; };
 		AF438A0EB349E68CA75E1817 /* BlockCounters.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BlockCounters.swift; sourceTree = "<group>"; };
-		B601155A314E25EBA5E5B677 /* DefaultWords.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DefaultWords.swift; sourceTree = "<group>"; };
 		D83153C48AD64196F24CB991 /* TextNormalizer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TextNormalizer.swift; sourceTree = "<group>"; };
 		F53FE486AC0CC6F01E99D374 /* Yeter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Yeter.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -168,7 +169,6 @@
 				7393D85942C104D7A56FFE9F /* SpamModel.swift */,
 				D83153C48AD64196F24CB991 /* TextNormalizer.swift */,
 				8020B017589E81BFDF56AF95 /* WordList.swift */,
-				B601155A314E25EBA5E5B677 /* DefaultWords.swift */,
 			);
 			name = Shared;
 			path = Shared;
@@ -184,6 +184,8 @@
 				1682D4F00889F26AD71288B6 /* Yeter */,
 				F407793664DEE9D9F2EB0844 /* YeterUITests */,
 				AD230E022EA42F7300DC5E75 /* AppIcon.icon */,
+				57DB497B0A077FE97284B547 /* wordlist.json */,
+				1E12EEB9784E087126027AB9 /* Yeter-Info.plist */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -345,6 +347,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C33E2385E767CAA2472AD7D3 /* AppIcon.icon in Resources */,
+				4E2FCE7AA8BCB810E77CBDD6 /* wordlist.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -385,7 +388,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				27DD8519DA6DC86A1D9ED8DE /* BlockCounters.swift in Sources */,
-				55ED59B154E4A02F2257472A /* DefaultWords.swift in Sources */,
 				657DE01F97C3A9F23127485C /* SharedStore.swift in Sources */,
 				08287D8A51B77D846874DCFE /* SpamEngine.swift in Sources */,
 				067B198D419F49F79B71CDC5 /* SpamModel.swift in Sources */,
@@ -494,6 +496,7 @@
 				DEVELOPMENT_TEAM = 92867Z79G9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Yeter-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Yeter;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -526,6 +529,7 @@
 				DEVELOPMENT_TEAM = 92867Z79G9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Yeter-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Yeter;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

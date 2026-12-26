@@ -18,7 +18,10 @@ enum SharedStore {
     enum Key {
         static let words = "words"
         static let allowWords = "allowWords"
-        static let defaultsVersion = "defaultsVersion"
+        /// Normalized published words this list has already received, and retired ones it
+        /// has already dropped. Each is applied once, so the user's own edits stay.
+        static let offeredWords = "offeredWords"
+        static let retiredWords = "retiredWords"
         /// `[{text, label}]`. The name predates "not spam" samples and is kept so
         /// messages reported with earlier versions are not lost.
         static let samples = "reportedSpam"

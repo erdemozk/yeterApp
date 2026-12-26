@@ -21,8 +21,25 @@ final class AppStore {
     private(set) var samples: [LabeledMessage] = []
     private(set) var counters = BlockCounters()
 
-    /// Default words removed by this update, until the user has been told.
-    var retiredWords: [String] = []
+    /// What updates of the word list changed, until the user has been told. Kept on disk,
+    /// because the update may have happened in the background.
+    private(set) var listNews = WordList.Change() {
+        didSet {
+            UserDefaults.standard.set(listNews.added, forKey: Key.newsAdded)
+            UserDefaults.standard.set(listNews.removed, forKey: Key.newsRemoved)
+        }
+    }
+
+    var updatesWordList: Bool {
+        didSet { UserDefaults.standard.set(updatesWordList, forKey: Key.updatesWordList) }
+    }
+
+    enum Key {
+        static let newsAdded = "wordListNewsAdded"
+        static let newsRemoved = "wordListNewsRemoved"
+        static let updatesWordList = "updatesWordList"
+        static let lastUpdate = "wordListLastUpdate"
+    }
 
     // nil only when the suite name is the app's own bundle id.
     @ObservationIgnored private let defaults = SharedStore.defaults!
@@ -32,9 +49,12 @@ final class AppStore {
         #if DEBUG
         UITestSupport.resetIfAsked()
         #endif
-        let seeded = WordList.seed(DefaultWords.current, retired: DefaultWords.retired,
-                                   version: DefaultWords.version, in: defaults)
-        retiredWords = seeded.removed
+        Onboarding.adoptReactNativeFlag()
+        let own = UserDefaults.standard
+        updatesWordList = own.object(forKey: Key.updatesWordList) as? Bool ?? true
+        listNews = WordList.Change(added: own.stringArray(forKey: Key.newsAdded) ?? [],
+                                   removed: own.stringArray(forKey: Key.newsRemoved) ?? [])
+        apply(WordListDownload.bundled())
         refresh()
     }
 
@@ -44,6 +64,29 @@ final class AppStore {
         }
         samples = SharedStore.samples(in: defaults)
         counters = BlockCounters.read()
+    }
+
+    // MARK: - Published word list
+
+    /// Downloads the published list, at most once a day unless `now` is set.
+    func updateWordList(now: Bool = false) async {
+        let last = UserDefaults.standard.object(forKey: Key.lastUpdate) as? Date ?? .distantPast
+        let age = Date.now.timeIntervalSince(last)
+        // A negative age means the clock was set back.
+        guard updatesWordList, now || age < 0 || age >= WordListDownload.interval else { return }
+        guard let list = await WordListDownload.latest(), updatesWordList else { return }
+        UserDefaults.standard.set(Date.now, forKey: Key.lastUpdate)
+        apply(list)
+    }
+
+    func dismissListNews() { listNews = WordList.Change() }
+
+    private func apply(_ list: PublishedWords) {
+        let change = WordList.apply(list, in: defaults)
+        words[.block] = SharedStore.words(SharedStore.Key.words, in: defaults)
+        // Someone who is still in the introduction has not seen an older list.
+        guard !change.isEmpty, UserDefaults.standard.bool(forKey: Onboarding.shownKey) else { return }
+        listNews = WordList.Change(added: change.added + listNews.added, removed: change.removed + listNews.removed)
     }
 
     // MARK: - Words

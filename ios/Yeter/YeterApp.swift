@@ -6,10 +6,6 @@ struct YeterApp: App {
     @AppStorage(Onboarding.shownKey) private var onboardingShown = false
     @Environment(\.scenePhase) private var scenePhase
 
-    init() {
-        Onboarding.adoptReactNativeFlag()
-    }
-
     var body: some Scene {
         WindowGroup {
             Group {
@@ -22,8 +18,21 @@ struct YeterApp: App {
             .environment(store)
         }
         .onChange(of: scenePhase) { _, phase in
-            // The extensions may have written while the app was in the background.
-            if phase == .active { store.refresh() }
+            switch phase {
+            case .active:
+                // The extensions may have written while the app was in the background.
+                store.refresh()
+                Task { await store.updateWordList() }
+            case .background:
+                if store.updatesWordList { WordListDownload.scheduleRefresh() }
+            default:
+                break
+            }
+        }
+        .backgroundTask(.appRefresh(WordListDownload.taskID)) {
+            guard await store.updatesWordList else { return }
+            WordListDownload.scheduleRefresh()
+            await store.updateWordList()
         }
     }
 }

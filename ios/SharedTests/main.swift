@@ -57,6 +57,18 @@ expectEqual(engine(block: ["bahis"], allow: ["banka"]).evaluate("Banka: bahis ha
 expectEqual(engine().evaluate("merhaba"), SpamVerdict(isJunk: false, reason: .none))
 expectEqual(engine(block: ["bahis"]).evaluate(""), SpamVerdict(isJunk: false, reason: .none))
 
+// Warnings about illegal betting are not betting messages.
+for body in ["Yasa dışı bahis sitelerine para göndermek 7258 sayılı Kanun kapsamında suçtur.",
+             "YASADIŞI BAHİS için hesabınızı kullandırmayın", "Yasa dışı kumar/bahis işlemlerine aracılık etmeyin",
+             "Yasa dışı kumar ve sanal bahis suçtur", "yasa disi bahisle mucadele"] {
+    expectEqual(engine(block: ["bahis"]).evaluate(body).reason, .none, body)
+}
+for body in ["Yasa dışı değil, bahis yap kazan", "Yasa dışı bahis değiliz! Superbahis yeni adres", "Bahis yasa dışı mı? Bizde lisanslı"] {
+    expectEqual(engine(block: ["bahis"]).evaluate(body).match, "bahis", body)
+}
+expectEqual(engine(block: ["bahis", "çevrimsiz"]).evaluate("Yasa dışı bahis yok, çevrimsiz bonus var").match, "çevrimsiz", "other words still count")
+expectEqual(engine(block: ["yasa dışı bahis"]).evaluate("Yasa dışı bahis suçtur").reason, .keyword, "the user's own word for the warning")
+
 let reported = [LabeledMessage(text: campaign, label: .spam)]
 expectEqual(engine(samples: reported).evaluate(resend).reason, .userSpam, "same template, new amount and link")
 expect(!engine(samples: reported).evaluate(bank).isJunk, "unrelated message must pass")
@@ -71,15 +83,34 @@ expectEqual(engine(allow: ["cekim"], samples: reported).evaluate(resend).reason,
 let listStore = UserDefaults(suiteName: "yeter.tests.wordlist")!
 listStore.removePersistentDomain(forName: "yeter.tests.wordlist")
 let blockKey = SharedStore.Key.words
-var seeded = WordList.seed(DefaultWords.current, retired: DefaultWords.retired, version: DefaultWords.version, in: listStore)
-expect(seeded.words == DefaultWords.current && seeded.removed.isEmpty, "a first install gets the defaults")
+func published(_ words: [String], retired: [String] = []) -> PublishedWords {
+    PublishedWords(json: try! JSONSerialization.data(withJSONObject: ["words": words, "retired": retired]))!
+}
+let list = published(["bahis", "deneme bonusu"], retired: ["casino"])
+expect(WordList.apply(list, in: listStore).isEmpty, "a first install is not news")
+expectEqual(SharedStore.words(blockKey, in: listStore), ["bahis", "deneme bonusu"], "a first install gets the published words")
+
+_ = WordList.remove(["BAHİS"], from: blockKey, in: listStore)
+_ = WordList.add(["casino", "yenisite"], to: blockKey, in: listStore)
+expect(WordList.apply(list, in: listStore).isEmpty, "the same list again changes nothing")
+expectEqual(SharedStore.words(blockKey, in: listStore), ["casino", "yenisite", "deneme bonusu"], "deleted words stay deleted, typed ones stay")
+
+var change = WordList.apply(published(["bahis", "yenisite", "süperbonus"], retired: ["casino", "Deneme Bonusu"]), in: listStore)
+expectEqual(change, WordList.Change(added: ["süperbonus"], removed: ["deneme bonusu"]), "only new words are news")
+expectEqual(SharedStore.words(blockKey, in: listStore), ["süperbonus", "casino", "yenisite"], "an update adds on top and drops retired words once")
+expect(WordList.apply(list, in: listStore).isEmpty, "an older copy, as in the app itself, brings nothing back")
+
 listStore.set([String](), forKey: blockKey)
-seeded = WordList.seed(DefaultWords.current, retired: DefaultWords.retired, version: DefaultWords.version, in: listStore)
-expect(seeded.words.isEmpty, "a list the user emptied stays empty")
-listStore.removeObject(forKey: SharedStore.Key.defaultsVersion)
-listStore.set(["bet", "Casino", "benimkelimem"], forKey: blockKey)
-seeded = WordList.seed(DefaultWords.current, retired: DefaultWords.retired, version: DefaultWords.version, in: listStore)
-expect(seeded.words == ["benimkelimem"] && seeded.removed == ["bet", "Casino"], "an upgrade drops retired words only")
+expect(WordList.apply(published(["başkabahis"]), in: listStore).isEmpty, "a list the user emptied")
+expectEqual(SharedStore.words(blockKey, in: listStore), [], "stays empty")
+
+// Version 1.1 kept no record of the words it had handed out.
+listStore.removePersistentDomain(forName: "yeter.tests.wordlist")
+listStore.set(["bet", "Casino", "bahis", "benimkelimem"], forKey: blockKey)
+change = WordList.apply(published(["bahis", "aviator", "freebet"], retired: ["bet", "casino"]), in: listStore)
+expectEqual(change, WordList.Change(added: ["freebet"], removed: ["bet", "Casino"]), "an upgrade gets newer words, not the ones it deleted")
+
+listStore.set(["benimkelimem"], forKey: blockKey)
 expect(WordList.add(["BENİMKELİMEM", " ", "yeni"], to: blockKey, in: listStore) == ["yeni", "benimkelimem"], "a new word goes on top; duplicates and blanks are skipped")
 expect(WordList.remove(["yeni"], from: blockKey, in: listStore) == ["benimkelimem"], "a word can be removed")
 listStore.removePersistentDomain(forName: "yeter.tests.wordlist")
@@ -87,6 +118,46 @@ listStore.removePersistentDomain(forName: "yeter.tests.wordlist")
 expect(WordList.entry(from: "  ÇEKİLİŞ ") == "çekiliş", "typed words are trimmed and lowercased")
 expect(WordList.entry(from: "BIG WIN") == "big win", "a plain I becomes i, not ı")
 expect(WordList.entry(from: "a_ ") == nil && WordList.entry(from: "") == nil, "one character is too short")
+expect(PublishedWords(json: Data("{\"words\": [\"bahis\"]".utf8)) == nil, "a broken file is refused")
+expect(PublishedWords(json: Data(count: PublishedWords.maxBytes + 1)) == nil, "a huge file is refused")
+expectEqual(published(["bet", "a b c", " ", "BAHİS", "vegas"], retired: ["Vegas"]).words, ["bahis"], "short, blank and retired words are ignored")
+
+// MARK: The published file. It reaches phones as soon as it is pushed.
+
+let file = try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
+let raw = try! JSONSerialization.jsonObject(with: file) as! [String: [String]]
+let real = PublishedWords(json: file)!
+expectEqual(real.words, raw["words"]!, "wordlist.json: every word is accepted as written")
+expectEqual(Set(real.words.map(TextNormalizer.normalize)).count, real.words.count, "wordlist.json: no duplicates")
+for body in [
+    "Akşam sohbet ederiz, nöbetten çıkınca ararım. Şeker almayı unutma",
+    "Kartınızla 1.250,00 TL harcama yapıldı. Bilgi: 0850 222 0 000",
+    "Doğrulama kodunuz: 482913. Kimseyle paylaşmayın.",
+    "Kargonuz dağıtıma çıktı. Takip: https://cutt.ly/abc123",
+    "Hesabınıza 5.000 TL para transferi geldi. Güncel bakiyeniz 7.310 TL",
+    "Vodafone: 10 GB hediye internet kazandınız. Bonus paketiniz tanımlandı.",
+    "Randevunuz 14 Mart saat 10:30. İptal için 182'yi arayın.",
+    "Sepetinizde %40 indirim! Kampanya bugün bitiyor. Ret için RET yazıp gönderin",
+    "Casino Hotel rezervasyonunuz onaylandı. Las Vegas'a iyi yolculuklar",
+    "Üyeliğiniz yenilendi. Giriş yapmak için bankamızın sitesini ziyaret edin.",
+    "Futbol maçı saat 20:00'de, bilet ve canlı yayın bilgisi uygulamada.",
+    "Oyunda yeni sezon başladı, ücretsiz çevirme hakkınız hazır!",
+    "Değerli müşterimiz, hesabınızı yasa dışı bahis ve kumar için kullandırmak suçtur.",
+    // Common words on their own, because short entries match whole words only.
+    "Kart borcunuzun son ödeme günü 12 Mart. Kredi limitiniz: 40.000 TL",
+    "Para çekme ve yatırma işlemi başarılı. Hesap özeti için link: https://t2n.io/x1",
+    "Şifre yenileme kod: 1920. Giriş yapan siz değilseniz bizi arayın.",
+    "Tebrikler, çekiliş sonucu ödül kazandınız! Hediye çekiniz mağazada.",
+    "Yatırım fonu getirisi yüzde 3 oldu. Şans oyunları vergisi değişti.",
+    "Üye ol, ilk siparişe özel fırsat: 100 TL kupon, puan ve nakit iade",
+    "Maç kaç kaç bitti? Oyun çok iyi, site açılmıyor bende, link atsana",
+    "Bugün son gün! Yeni sezon ürünlerde süper fiyat, bedava kargo",
+    "Fatura tutarı 412 TL. Otomatik ödeme talimatı ver, 10 TL iade kazan",
+] {
+    let verdict = engine(block: real.words).evaluate(body)
+    expect(verdict.reason != .keyword, "wordlist.json: \"\(verdict.match ?? "")\" blocks an ordinary message: \(body)")
+}
+
 expect(WordList.searchKey("ÇEKİLİŞ IĞDIR") == WordList.searchKey("cekilis igdir"), "search ignores Turkish accents")
 
 // MARK: The shipped model
