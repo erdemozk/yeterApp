@@ -17,7 +17,7 @@
                BlueprintIdentifier = "4E7CD2B0C8FD7C2E80EF1F0F"
                BuildableName = "Yeter.app"
                BlueprintName = "Yeter"
-               ReferencedContainer = "container:yeterApp.xcodeproj">
+               ReferencedContainer = "container:Yeter.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,7 +33,7 @@
             BlueprintIdentifier = "4E7CD2B0C8FD7C2E80EF1F0F"
             BuildableName = "Yeter.app"
             BlueprintName = "Yeter"
-            ReferencedContainer = "container:yeterApp.xcodeproj">
+            ReferencedContainer = "container:Yeter.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -44,7 +44,7 @@
                BlueprintIdentifier = "2B59E72449097FFCE2D742A2"
                BuildableName = "YeterUITests.xctest"
                BlueprintName = "YeterUITests"
-               ReferencedContainer = "container:yeterApp.xcodeproj">
+               ReferencedContainer = "container:Yeter.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -66,7 +66,7 @@
             BlueprintIdentifier = "4E7CD2B0C8FD7C2E80EF1F0F"
             BuildableName = "Yeter.app"
             BlueprintName = "Yeter"
-            ReferencedContainer = "container:yeterApp.xcodeproj">
+            ReferencedContainer = "container:Yeter.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -83,7 +83,7 @@
             BlueprintIdentifier = "4E7CD2B0C8FD7C2E80EF1F0F"
             BuildableName = "Yeter.app"
             BlueprintName = "Yeter"
-            ReferencedContainer = "container:yeterApp.xcodeproj">
+            ReferencedContainer = "container:Yeter.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

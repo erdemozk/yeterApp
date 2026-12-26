@@ -1,0 +1,883 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		067B198D419F49F79B71CDC5 /* SpamModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7393D85942C104D7A56FFE9F /* SpamModel.swift */; };
+		08287D8A51B77D846874DCFE /* SpamEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B7B2086BE4462C37DA52BA6 /* SpamEngine.swift */; };
+		0AA05E76B0223FB3EFA26B2C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 44F902E7A3568E5D4C149AFF /* PrivacyInfo.xcprivacy */; };
+		103BD8E0B1704E7B9C0FC666 /* BlockCounters.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF438A0EB349E68CA75E1817 /* BlockCounters.swift */; };
+		27DD8519DA6DC86A1D9ED8DE /* BlockCounters.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF438A0EB349E68CA75E1817 /* BlockCounters.swift */; };
+		2FE8300CCAE7F15D0A7F6065 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D7671626667CF4BEB677DD /* SharedStore.swift */; };
+		443B4583129C948F4F3C67D6 /* TextNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83153C48AD64196F24CB991 /* TextNormalizer.swift */; };
+		4A4F2C6BCA5870D475952DBB /* ReportExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AD1019152FE5008C001E63AC /* ReportExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4D643E8825B3B5FB3E5A2011 /* MessageFilterExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = ADD378662B3242D9000AF629 /* MessageFilterExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		55ED59B154E4A02F2257472A /* DefaultWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = B601155A314E25EBA5E5B677 /* DefaultWords.swift */; };
+		657DE01F97C3A9F23127485C /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D7671626667CF4BEB677DD /* SharedStore.swift */; };
+		68A855CBB5749B9A6D824CA3 /* SpamModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7393D85942C104D7A56FFE9F /* SpamModel.swift */; };
+		6CDBE591B85E30B64B3E517B /* WordList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8020B017589E81BFDF56AF95 /* WordList.swift */; };
+		7B8B6E50D2533752CFD0BB74 /* YeterML.mlmodel in Sources */ = {isa = PBXBuildFile; fileRef = ADFAFCBE2BB46B29006367FE /* YeterML.mlmodel */; };
+		9CA9C02B273C1D5E1C5B3055 /* SpamEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B7B2086BE4462C37DA52BA6 /* SpamEngine.swift */; };
+		ADD378692B3242D9000AF629 /* MessageFilterExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADD378682B3242D9000AF629 /* MessageFilterExtension.swift */; };
+		ADFAFCC02BB46B29006367FE /* YeterML.mlmodel in Sources */ = {isa = PBXBuildFile; fileRef = ADFAFCBE2BB46B29006367FE /* YeterML.mlmodel */; };
+		C33E2385E767CAA2472AD7D3 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = AD230E022EA42F7300DC5E75 /* AppIcon.icon */; };
+		FADC30B6EFCFE8AFFB4295BA /* TextNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83153C48AD64196F24CB991 /* TextNormalizer.swift */; };
+		FF89A4EC55B0908A01DEE0F7 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D7671626667CF4BEB677DD /* SharedStore.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		51FD00018CFBF71B743C5034 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ADD378652B3242D9000AF629;
+			remoteInfo = MessageFilterExtension;
+		};
+		B630875BBCD7C54E45CBCFEF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD1019142FE5008C001E63AC;
+			remoteInfo = ReportExtension;
+		};
+		FFDEFF6D055FC7C3CBCE5044 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4E7CD2B0C8FD7C2E80EF1F0F;
+			remoteInfo = Yeter;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B593AFCA939AD8D3385E72D6 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4D643E8825B3B5FB3E5A2011 /* MessageFilterExtension.appex in Embed Foundation Extensions */,
+				4A4F2C6BCA5870D475952DBB /* ReportExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0412162AFB7786F95FF9484D /* YeterUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = YeterUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		44F902E7A3568E5D4C149AFF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		7393D85942C104D7A56FFE9F /* SpamModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpamModel.swift; sourceTree = "<group>"; };
+		7B7B2086BE4462C37DA52BA6 /* SpamEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpamEngine.swift; sourceTree = "<group>"; };
+		8020B017589E81BFDF56AF95 /* WordList.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WordList.swift; sourceTree = "<group>"; };
+		81D7671626667CF4BEB677DD /* SharedStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
+		AD1019152FE5008C001E63AC /* ReportExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ReportExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD230E022EA42F7300DC5E75 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		AD3E8C322BA74B6800426533 /* MessageFilterExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MessageFilterExtension.entitlements; sourceTree = "<group>"; };
+		ADD378662B3242D9000AF629 /* MessageFilterExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MessageFilterExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		ADD378682B3242D9000AF629 /* MessageFilterExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageFilterExtension.swift; sourceTree = "<group>"; };
+		ADD3786A2B3242D9000AF629 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		ADFAFCBE2BB46B29006367FE /* YeterML.mlmodel */ = {isa = PBXFileReference; lastKnownFileType = file.mlmodel; path = YeterML.mlmodel; sourceTree = "<group>"; };
+		AF438A0EB349E68CA75E1817 /* BlockCounters.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BlockCounters.swift; sourceTree = "<group>"; };
+		B601155A314E25EBA5E5B677 /* DefaultWords.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DefaultWords.swift; sourceTree = "<group>"; };
+		D83153C48AD64196F24CB991 /* TextNormalizer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TextNormalizer.swift; sourceTree = "<group>"; };
+		F53FE486AC0CC6F01E99D374 /* Yeter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Yeter.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		AD1019222FE5008C001E63AC /* Exceptions for "ReportExtension" folder in "ReportExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = AD1019142FE5008C001E63AC /* ReportExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		1682D4F00889F26AD71288B6 /* Yeter */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = Yeter;
+			sourceTree = "<group>";
+		};
+		AD1019162FE5008C001E63AC /* ReportExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AD1019222FE5008C001E63AC /* Exceptions for "ReportExtension" folder in "ReportExtension" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = ReportExtension;
+			sourceTree = "<group>";
+		};
+		F407793664DEE9D9F2EB0844 /* YeterUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = YeterUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AC8799B4726B7B58FA3FCC0C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AD1019122FE5008C001E63AC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ADD378632B3242D9000AF629 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CCC621E891F18A2ADD40DBA8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		33386F77480628B4320F489D /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				AF438A0EB349E68CA75E1817 /* BlockCounters.swift */,
+				81D7671626667CF4BEB677DD /* SharedStore.swift */,
+				7B7B2086BE4462C37DA52BA6 /* SpamEngine.swift */,
+				7393D85942C104D7A56FFE9F /* SpamModel.swift */,
+				D83153C48AD64196F24CB991 /* TextNormalizer.swift */,
+				8020B017589E81BFDF56AF95 /* WordList.swift */,
+				B601155A314E25EBA5E5B677 /* DefaultWords.swift */,
+			);
+			name = Shared;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		83CBB9F61A601CBA00E9B192 = {
+			isa = PBXGroup;
+			children = (
+				ADD378672B3242D9000AF629 /* MessageFilterExtension */,
+				AD1019162FE5008C001E63AC /* ReportExtension */,
+				83CBBA001A601CBA00E9B192 /* Products */,
+				33386F77480628B4320F489D /* Shared */,
+				1682D4F00889F26AD71288B6 /* Yeter */,
+				F407793664DEE9D9F2EB0844 /* YeterUITests */,
+				AD230E022EA42F7300DC5E75 /* AppIcon.icon */,
+			);
+			indentWidth = 2;
+			sourceTree = "<group>";
+			tabWidth = 2;
+			usesTabs = 0;
+		};
+		83CBBA001A601CBA00E9B192 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				ADD378662B3242D9000AF629 /* MessageFilterExtension.appex */,
+				AD1019152FE5008C001E63AC /* ReportExtension.appex */,
+				F53FE486AC0CC6F01E99D374 /* Yeter.app */,
+				0412162AFB7786F95FF9484D /* YeterUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		ADD378672B3242D9000AF629 /* MessageFilterExtension */ = {
+			isa = PBXGroup;
+			children = (
+				ADFAFCBE2BB46B29006367FE /* YeterML.mlmodel */,
+				AD3E8C322BA74B6800426533 /* MessageFilterExtension.entitlements */,
+				ADD378682B3242D9000AF629 /* MessageFilterExtension.swift */,
+				ADD3786A2B3242D9000AF629 /* Info.plist */,
+				44F902E7A3568E5D4C149AFF /* PrivacyInfo.xcprivacy */,
+			);
+			path = MessageFilterExtension;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2B59E72449097FFCE2D742A2 /* YeterUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10CB15F82F9D2F11F6691A3C /* Build configuration list for PBXNativeTarget "YeterUITests" */;
+			buildPhases = (
+				02A5D43ED199A3D971A23615 /* Sources */,
+				CCC621E891F18A2ADD40DBA8 /* Frameworks */,
+				2CA729A1B1AF4E883300828F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9F19BF425691D94DF8E0BA17 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F407793664DEE9D9F2EB0844 /* YeterUITests */,
+			);
+			name = YeterUITests;
+			productName = YeterUITests;
+			productReference = 0412162AFB7786F95FF9484D /* YeterUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		4E7CD2B0C8FD7C2E80EF1F0F /* Yeter */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4BC63E659D55D3B7E80647D6 /* Build configuration list for PBXNativeTarget "Yeter" */;
+			buildPhases = (
+				618D8765A407974CB65C5FD8 /* Sources */,
+				AC8799B4726B7B58FA3FCC0C /* Frameworks */,
+				1346CB7B5255051C1920FCBE /* Resources */,
+				B593AFCA939AD8D3385E72D6 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EE60E10E3BFDAD408C517691 /* PBXTargetDependency */,
+				AD742F2FE1E7FE8DE25F4529 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1682D4F00889F26AD71288B6 /* Yeter */,
+			);
+			name = Yeter;
+			productName = Yeter;
+			productReference = F53FE486AC0CC6F01E99D374 /* Yeter.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AD1019142FE5008C001E63AC /* ReportExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AD1019232FE5008C001E63AC /* Build configuration list for PBXNativeTarget "ReportExtension" */;
+			buildPhases = (
+				AD1019112FE5008C001E63AC /* Sources */,
+				AD1019122FE5008C001E63AC /* Frameworks */,
+				AD1019132FE5008C001E63AC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AD1019162FE5008C001E63AC /* ReportExtension */,
+			);
+			name = ReportExtension;
+			productName = ReportExtension;
+			productReference = AD1019152FE5008C001E63AC /* ReportExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		ADD378652B3242D9000AF629 /* MessageFilterExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ADD3786E2B3242D9000AF629 /* Build configuration list for PBXNativeTarget "MessageFilterExtension" */;
+			buildPhases = (
+				ADD378622B3242D9000AF629 /* Sources */,
+				ADD378632B3242D9000AF629 /* Frameworks */,
+				ADD378642B3242D9000AF629 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MessageFilterExtension;
+			productName = MessageFilterExtension;
+			productReference = ADD378662B3242D9000AF629 /* MessageFilterExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		83CBB9F71A601CBA00E9B192 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 1210;
+				TargetAttributes = {
+					2B59E72449097FFCE2D742A2 = {
+						TestTargetID = 4E7CD2B0C8FD7C2E80EF1F0F;
+					};
+					AD1019142FE5008C001E63AC = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					ADD378652B3242D9000AF629 = {
+						CreatedOnToolsVersion = 15.0.1;
+					};
+				};
+			};
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "Yeter" */;
+			compatibilityVersion = "Xcode 12.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				tr,
+			);
+			mainGroup = 83CBB9F61A601CBA00E9B192;
+			productRefGroup = 83CBBA001A601CBA00E9B192 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				ADD378652B3242D9000AF629 /* MessageFilterExtension */,
+				AD1019142FE5008C001E63AC /* ReportExtension */,
+				4E7CD2B0C8FD7C2E80EF1F0F /* Yeter */,
+				2B59E72449097FFCE2D742A2 /* YeterUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1346CB7B5255051C1920FCBE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C33E2385E767CAA2472AD7D3 /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2CA729A1B1AF4E883300828F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AD1019132FE5008C001E63AC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ADD378642B3242D9000AF629 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0AA05E76B0223FB3EFA26B2C /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		02A5D43ED199A3D971A23615 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		618D8765A407974CB65C5FD8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				27DD8519DA6DC86A1D9ED8DE /* BlockCounters.swift in Sources */,
+				55ED59B154E4A02F2257472A /* DefaultWords.swift in Sources */,
+				657DE01F97C3A9F23127485C /* SharedStore.swift in Sources */,
+				08287D8A51B77D846874DCFE /* SpamEngine.swift in Sources */,
+				067B198D419F49F79B71CDC5 /* SpamModel.swift in Sources */,
+				443B4583129C948F4F3C67D6 /* TextNormalizer.swift in Sources */,
+				6CDBE591B85E30B64B3E517B /* WordList.swift in Sources */,
+				7B8B6E50D2533752CFD0BB74 /* YeterML.mlmodel in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AD1019112FE5008C001E63AC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF89A4EC55B0908A01DEE0F7 /* SharedStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ADD378622B3242D9000AF629 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ADD378692B3242D9000AF629 /* MessageFilterExtension.swift in Sources */,
+				ADFAFCC02BB46B29006367FE /* YeterML.mlmodel in Sources */,
+				103BD8E0B1704E7B9C0FC666 /* BlockCounters.swift in Sources */,
+				2FE8300CCAE7F15D0A7F6065 /* SharedStore.swift in Sources */,
+				9CA9C02B273C1D5E1C5B3055 /* SpamEngine.swift in Sources */,
+				68A855CBB5749B9A6D824CA3 /* SpamModel.swift in Sources */,
+				FADC30B6EFCFE8AFFB4295BA /* TextNormalizer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		9F19BF425691D94DF8E0BA17 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Yeter;
+			target = 4E7CD2B0C8FD7C2E80EF1F0F /* Yeter */;
+			targetProxy = FFDEFF6D055FC7C3CBCE5044 /* PBXContainerItemProxy */;
+		};
+		AD742F2FE1E7FE8DE25F4529 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = ReportExtension;
+			target = AD1019142FE5008C001E63AC /* ReportExtension */;
+			targetProxy = B630875BBCD7C54E45CBCFEF /* PBXContainerItemProxy */;
+		};
+		EE60E10E3BFDAD408C517691 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = MessageFilterExtension;
+			target = ADD378652B3242D9000AF629 /* MessageFilterExtension */;
+			targetProxy = 51FD00018CFBF71B743C5034 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		144FAB4A164B72DF3666FC10 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = 92867Z79G9;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ozkokdev.yeter.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Yeter;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		14CA79168450C4FF8A04EC9A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = 92867Z79G9;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ozkokdev.yeter.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Yeter;
+			};
+			name = Debug;
+		};
+		66B24B0D73C75C7A710E6862 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Yeter/Yeter.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = 92867Z79G9;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Yeter;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ozkokdev.yeter;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		6AC0AFAA418150BA7D289475 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Yeter/Yeter.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = 92867Z79G9;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Yeter;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ozkokdev.yeter;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		83CBBA201A601CBA00E9B192 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					/usr/lib/swift,
+					"$(inherited)",
+				);
+				MTL_ENABLE_DEBUG_INFO = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		83CBBA211A601CBA00E9B192 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					/usr/lib/swift,
+					"$(inherited)",
+				);
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AD1019202FE5008C001E63AC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = ReportExtension/ReportExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 92867Z79G9;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ReportExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Yeter;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ozkokdev.yeter.ReportExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AD1019212FE5008C001E63AC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = ReportExtension/ReportExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 7;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 92867Z79G9;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ReportExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Yeter;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.2;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ozkokdev.yeter.ReportExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		ADD3786F2B3242D9000AF629 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = MessageFilterExtension/MessageFilterExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 92867Z79G9;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MessageFilterExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = MessageFilterExtension;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ozkokdev.yeter.MessageFilterExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		ADD378702B3242D9000AF629 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = MessageFilterExtension/MessageFilterExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 7;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 92867Z79G9;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MessageFilterExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = MessageFilterExtension;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.2;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ozkokdev.yeter.MessageFilterExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		10CB15F82F9D2F11F6691A3C /* Build configuration list for PBXNativeTarget "YeterUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				144FAB4A164B72DF3666FC10 /* Release */,
+				14CA79168450C4FF8A04EC9A /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4BC63E659D55D3B7E80647D6 /* Build configuration list for PBXNativeTarget "Yeter" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				66B24B0D73C75C7A710E6862 /* Release */,
+				6AC0AFAA418150BA7D289475 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "Yeter" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				83CBBA201A601CBA00E9B192 /* Debug */,
+				83CBBA211A601CBA00E9B192 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AD1019232FE5008C001E63AC /* Build configuration list for PBXNativeTarget "ReportExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD1019202FE5008C001E63AC /* Debug */,
+				AD1019212FE5008C001E63AC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		ADD3786E2B3242D9000AF629 /* Build configuration list for PBXNativeTarget "MessageFilterExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ADD3786F2B3242D9000AF629 /* Debug */,
+				ADD378702B3242D9000AF629 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 83CBB9F71A601CBA00E9B192 /* Project object */;
+}

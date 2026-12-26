@@ -57,7 +57,7 @@ sayısını gösterir; sayaç çalışırsa engellenen mesaj sayısına kendili�
 
 ## Test prosedürü
 
-1. Uygulamayı telefona yeniden yükle (Xcode'dan cihaz seçip Run, ya da `npm run ios -- --device`).
+1. Uygulamayı telefona yeniden yükle (Xcode'da **Yeter** şeması, cihaz seçip Run).
 2. Ayarlar → Mesajlar → Bilinmeyen ve Önemsiz → **Yeter** hâlâ seçili mi kontrol et.
 3. **Rehberde kayıtlı olmayan** bir numaradan, engel listesindeki bir kelimeyi içeren
    **gerçek SMS** gönder(t) — yeşil balon, iMessage değil.

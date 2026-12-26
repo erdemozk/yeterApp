@@ -89,15 +89,6 @@ expect(WordList.entry(from: "BIG WIN") == "big win", "a plain I becomes i, not �
 expect(WordList.entry(from: "a_ ") == nil && WordList.entry(from: "") == nil, "one character is too short")
 expect(WordList.searchKey("ÇEKİLİŞ IĞDIR") == WordList.searchKey("cekilis igdir"), "search ignores Turkish accents")
 
-// The React Native app still has its own copy of the default words.
-if let js = try? String(contentsOfFile: "../src/constants/defaultList.js", encoding: .utf8) {
-    let lists = js.components(separatedBy: " = [").dropFirst().map { part in
-        part.components(separatedBy: "];")[0].components(separatedBy: "'").enumerated().filter { $0.offset % 2 == 1 }.map(\.element)
-    }
-    expect(lists == [DefaultWords.current, DefaultWords.retired], "defaultList.js differs from DefaultWords.swift")
-    expect(js.contains("DEFAULTS_VERSION = \(DefaultWords.version);"), "DEFAULTS_VERSION differs from DefaultWords.version")
-}
-
 // MARK: The shipped model
 
 // Obvious cases only: a retrained model that fails one of these is broken.
