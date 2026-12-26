@@ -22,8 +22,10 @@ struct WelcomeView: View {
             dots
 
             if isLast {
-                Button(Page.filterIsInMessages ? "welcome.openMessages" : "welcome.goToSettings") {
-                    openURL(Page.setupURL)
+                Button("welcome.openSettings") {
+                    openURL(Page.messagesSettings) { opened in
+                        if !opened, let ownSettings = URL(string: UIApplication.openSettingsURLString) { openURL(ownSettings) }
+                    }
                 }
                 .buttonStyle(.bordered)
             }
@@ -56,30 +58,29 @@ struct WelcomeView: View {
 struct Page {
     let title: LocalizedStringKey
     let text: LocalizedStringKey
-    /// An SF Symbol, or a screenshot from the asset catalog.
     let picture: Picture
 
-    enum Picture { case symbol(String), screenshot(String) }
+    enum Picture { case drawing(SetupPicture.Screen), screenshot(String) }
 
-    /// iOS 26 moved the filter setting from the Settings app into Messages.
-    static var filterIsInMessages: Bool {
-        if #available(iOS 26, *) { true } else { false }
-    }
-
-    static var setupURL: URL {
-        URL(string: filterIsInMessages ? "sms:" : UIApplication.openSettingsURLString)!
-    }
+    /// The Messages page of the Settings app. Apple offers no public link to it (the public
+    /// one opens Yeter's own page, the "sms:" scheme a new message), so if App Review
+    /// objects or the link stops working, the button can go: the steps name the path.
+    static let messagesSettings = URL(string: "App-prefs:com.apple.MobileSMS")!
 
     static var setup: [Page] {
-        filterIsInMessages ? [
-            Page(title: "welcome.ios26Slide1Title", text: "welcome.ios26Slide1Desc", picture: .symbol("message.fill")),
-            Page(title: "welcome.ios26Slide2Title", text: "welcome.ios26Slide2Desc", picture: .symbol("line.3.horizontal.decrease.circle.fill")),
-            Page(title: "welcome.ios26Slide3Title", text: "welcome.ios26Slide3Desc", picture: .symbol("switch.2")),
-        ] : [
-            Page(title: "welcome.slide1Title", text: "welcome.slide1Desc", picture: .screenshot("Setup1")),
-            Page(title: "welcome.slide2Title", text: "welcome.slide2Desc", picture: .screenshot("Setup2")),
-            Page(title: "welcome.slide3Title", text: "welcome.slide3Desc", picture: .screenshot("Setup3")),
-        ]
+        // iOS 26 renamed the setting and moved it to another part of the page.
+        if #available(iOS 26, *) {
+            [
+                Page(title: "welcome.filterStepTitle", text: "welcome.filterStepDesc", picture: .drawing(.messages)),
+                Page(title: "welcome.selectStepTitle", text: "welcome.selectStepDesc", picture: .drawing(.textFilter)),
+            ]
+        } else {
+            [
+                Page(title: "welcome.slide1Title", text: "welcome.slide1Desc", picture: .screenshot("Setup1")),
+                Page(title: "welcome.slide2Title", text: "welcome.slide2Desc", picture: .screenshot("Setup2")),
+                Page(title: "welcome.slide3Title", text: "welcome.slide3Desc", picture: .screenshot("Setup3")),
+            ]
+        }
     }
 }
 
@@ -117,12 +118,8 @@ private struct StepPage: View {
         ScrollView {
             VStack(spacing: 24) {
                 switch step.picture {
-                case .symbol(let name):
-                    Image(systemName: name)
-                        .font(.system(size: 80))
-                        .foregroundStyle(.tint)
-                        .frame(height: 200)
-                        .accessibilityHidden(true)
+                case .drawing(let screen):
+                    SetupPicture(screen: screen)
                 case .screenshot(let name):
                     Image(name)
                         .resizable()

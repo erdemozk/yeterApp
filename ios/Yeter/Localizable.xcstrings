@@ -478,6 +478,125 @@
         }
       }
     },
+    "setup.allowNotifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Notifications"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimlere İzin Ver"
+          }
+        }
+      }
+    },
+    "setup.filterSpam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter Spam"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstenmeyenleri Filtrele"
+          }
+        }
+      }
+    },
+    "setup.messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesajlar"
+          }
+        }
+      }
+    },
+    "setup.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yok"
+          }
+        }
+      }
+    },
+    "setup.screenUnknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen Unknown Senders"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilinmeyen Gönderenleri Tara"
+          }
+        }
+      }
+    },
+    "setup.textFilter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text Message Filter"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesaj Filtresi"
+          }
+        }
+      }
+    },
+    "setup.unknownSenders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown Senders"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilinmeyen Gönderenler"
+          }
+        }
+      }
+    },
     "stats.aiFilter": {
       "extractionState": "manual",
       "localizations": {
@@ -756,13 +875,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Would go to Junk"
+            "value": "Would go to Spam"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Önemsiz'e düşer"
+            "value": "İstenmeyen'e düşer"
           }
         }
       }
@@ -1090,6 +1209,40 @@
         }
       }
     },
+    "welcome.filterStepDesc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Settings → Apps → Messages, scroll down to Unknown Senders."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar → Uygulamalar → Mesajlar'da, Bilinmeyen Gönderenler bölümüne kadar aşağı kaydır."
+          }
+        }
+      }
+    },
+    "welcome.filterStepTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Text Message Filter"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesaj Filtresi'ne Dokun"
+          }
+        }
+      }
+    },
     "welcome.getStarted": {
       "extractionState": "manual",
       "localizations": {
@@ -1107,138 +1260,19 @@
         }
       }
     },
-    "welcome.goToSettings": {
+    "welcome.openSettings": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Go to Settings"
+            "value": "Open Messages Settings"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayarlara Git"
-          }
-        }
-      }
-    },
-    "welcome.ios26Slide1Desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open the Messages app and tap the Filters button at the top of the list."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mesajlar uygulamasını aç ve listenin üstündeki 'Filtreler' düğmesine dokun."
-          }
-        }
-      }
-    },
-    "welcome.ios26Slide1Title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Messages"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mesajlar'ı Aç"
-          }
-        }
-      }
-    },
-    "welcome.ios26Slide2Desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap Manage Filtering, then Text Message Filter."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "'Filtrelemeyi Yönet'e, ardından 'Mesaj Filtresi'ne dokun."
-          }
-        }
-      }
-    },
-    "welcome.ios26Slide2Title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Manage Filtering"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtrelemeyi Yönet"
-          }
-        }
-      }
-    },
-    "welcome.ios26Slide3Desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turn on Text Message Filter, then turn on Yeter in the list below it."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "'Mesaj Filtresi'ni aç, ardından altındaki listede Yeter'i aç."
-          }
-        }
-      }
-    },
-    "welcome.ios26Slide3Title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turn on Yeter"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yeter'i Aç"
-          }
-        }
-      }
-    },
-    "welcome.openMessages": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Messages"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mesajlar'ı Aç"
+            "value": "Mesajlar Ayarlarını Aç"
           }
         }
       }
@@ -1290,6 +1324,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Güvenli ve Gizli"
+          }
+        }
+      }
+    },
+    "welcome.selectStepDesc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The checkmark shows that Yeter is on. The button below opens the Messages settings."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onay işareti Yeter'in açık olduğunu gösterir. Aşağıdaki düğme Mesajlar ayarlarını açar."
+          }
+        }
+      }
+    },
+    "welcome.selectStepTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select Yeter"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeter'i Seç"
           }
         }
       }

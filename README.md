@@ -6,7 +6,7 @@ An iOS app that filters Turkish gambling and betting SMS spam. Filtering runs en
 
 Open `ios/Yeter.xcodeproj` in Xcode 26 or later, choose the **Yeter** scheme and run. There is nothing to install. The minimum iOS version is 17.
 
-The filter only works on a real phone, after you turn it on in Messages → Filters → Manage Filtering → Text Message Filter (iOS 26 and later) or Settings → Messages → Unknown & Spam (earlier versions). To try the filter's decisions without receiving a message, use "Test a message" in the app.
+The filter only works on a real phone, after you turn it on in Settings → Apps → Messages → Text Message Filter (iOS 26 and later) or Settings → Messages → Unknown & Spam (earlier versions). To try the filter's decisions without receiving a message, use "Test a message" in the app.
 
 ## Checks
 

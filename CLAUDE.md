@@ -50,7 +50,7 @@ Each bundle has its own `PrivacyInfo.xcprivacy`; update it when code starts usin
 ### SwiftUI app structure
 - `Model/AppStore.swift` — the one `@Observable` store: lists, taught messages, counters. Views never touch `SharedStore`. Classification runs in the `Filter` actor, off the main thread.
 - `Model/Onboarding.swift` — reads the React Native "welcome shown" flag once, so people who update skip the introduction.
-- `Views/` — `HomeView`, `StatusCard`, `TesterView`, `WelcomeView`. System components and semantic colours only.
+- `Views/` — `HomeView`, `StatusCard` (stays above the list and folds into a slim bar while it is scrolled; on iOS 17 it is the first list section), `TesterView`, `WelcomeView`, `SetupPicture` (the setup screens, drawn). System components and semantic colours only.
 - Strings are in `Localizable.xcstrings` (English and Turkish). Add both languages.
 - `ios/Yeter` and `ios/YeterUITests` are synchronized folders: new files join the target on their own. Files in `ios/Shared` must be added to each target by hand.
 - UI tests pass `--reset-store` to start from a fresh install; the code behind it exists only in Debug builds.

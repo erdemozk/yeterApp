@@ -9,6 +9,7 @@ enum UITestSupport {
             defaults.removeObject(forKey: key)
         }
         BlockCounters.reset()
+        UserDefaults.standard.set(false, forKey: Onboarding.shownKey)
     }
 }
 #endif

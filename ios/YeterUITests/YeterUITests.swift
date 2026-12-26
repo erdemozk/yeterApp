@@ -10,8 +10,11 @@ class YeterUITestCase: XCTestCase {
         continueAfterFailure = false
     }
 
-    func launch(reset: Bool = true, onboardingShown: Bool = true) {
-        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-onboardingShown", onboardingShown ? "YES" : "NO"]
+    /// `skipOnboarding` overrides the stored flag for the whole run, so a test that finishes
+    /// the introduction must not use it.
+    func launch(reset: Bool = true, skipOnboarding: Bool = true) {
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        if skipOnboarding { app.launchArguments += ["-onboardingShown", "YES"] }
         if reset { app.launchArguments.append("--reset-store") }
         app.launch()
     }
@@ -76,6 +79,22 @@ final class ListToolsUITests: YeterUITestCase {
         XCTAssertFalse(app.staticTexts["bahis"].exists)
     }
 
+    func testStatusCardFoldsWhileTheListIsScrolled() {
+        launch()
+        expectWordCount(18, "starts open")
+        let card = app.descendants(matching: .any)["statusCard"].firstMatch
+        let open = card.frame.height
+        XCTAssertGreaterThan(open, 150)
+
+        app.staticTexts["freespin"].swipeUp()
+        expectWordCount(18, "says the same when folded")
+        XCTAssertEqual(card.frame.height, 60, accuracy: 1, "a slim bar once the list is scrolled")
+
+        while !app.staticTexts["bahis"].isHittable { app.swipeDown() }
+        app.swipeDown()
+        XCTAssertEqual(card.frame.height, open, accuracy: 1, "open again at the top")
+    }
+
     func testDeletesSelectedWords() {
         launch()
         app.navigationBars.buttons["Diğer"].tap()
@@ -111,7 +130,7 @@ final class TesterUITests: YeterUITestCase {
         app.buttons["Mesaj test et"].firstMatch.tap()
         let spam = "300 TL yatirim sartsiz bonus hesabinda, hemen uye ol https://xbet12.com/a"
         let verdict = check(spam)
-        XCTAssert(verdict.hasPrefix("Önemsiz'e düşer, Yapay zekâya göre spam olma ihtimali %"), verdict)
+        XCTAssert(verdict.hasPrefix("İstenmeyen'e düşer, Yapay zekâya göre spam olma ihtimali %"), verdict)
 
         app.buttons["Bu mesaj ne?, Spam değil"].tap()
         let learned = NSPredicate(format: "label == %@", "Normal şekilde gelir, Spam değil diye işaretlediğin bir mesaja benziyor.")
@@ -124,10 +143,23 @@ final class TesterUITests: YeterUITestCase {
 
 final class OnboardingUITests: YeterUITestCase {
     func testOnboardingLeadsHome() {
-        launch(onboardingShown: false)
+        launch(skipOnboarding: false)
         XCTAssert(app.staticTexts["Yeter'e Hoş Geldin"].waitForExistence(timeout: 10))
         let next = app.buttons["continue"]
-        for _ in 0..<3 { next.tap() }
-        XCTAssert(app.buttons["Başla"].waitForExistence(timeout: 5))
+        while !app.buttons["Başla"].exists { next.tap() }
+
+        app.buttons["Başla"].tap()
+        XCTAssert(app.navigationBars["Yeter"].waitForExistence(timeout: 5))
+
+        launch(reset: false, skipOnboarding: false)
+        XCTAssert(app.navigationBars["Yeter"].waitForExistence(timeout: 10), "the introduction is shown once")
+
+        app.navigationBars.buttons["Diğer"].tap()
+        app.buttons["Nasıl kurulur"].tap()
+        XCTAssert(next.waitForExistence(timeout: 5))
+        while !app.buttons["Başla"].exists { next.tap() }
+        app.buttons["Mesajlar Ayarlarını Aç"].tap()
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        XCTAssert(settings.wait(for: .runningForeground, timeout: 10), "the button opens Settings, not a new message")
     }
 }
