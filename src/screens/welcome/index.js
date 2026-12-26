@@ -1,9 +1,16 @@
-import React, { useRef, useCallback, useState, useEffect } from 'react';
+import React, {
+  useRef,
+  useMemo,
+  useCallback,
+  useState,
+  useEffect,
+} from 'react';
 import {
   View,
   Text,
   Image,
   FlatList,
+  ScrollView,
   Dimensions,
   TouchableOpacity,
   SafeAreaView,
@@ -11,13 +18,13 @@ import {
   Animated,
   Linking,
 } from 'react-native';
-import { t } from 'utils';
+import { t, notifyError } from 'utils';
 import { useTheme } from '@hooks';
 import { WELCOME_SHOWN_KEY } from '_constants';
-import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import slides from './slides';
+import { getSlides, isFilterInMessages } from './slides';
+import StepsCard from './stepsCard';
 import styles from './style';
 
 const { width } = Dimensions.get('window');
@@ -51,10 +58,12 @@ const Pagination = React.memo(({ data, scrollX }) => {
   );
 });
 
-const WelcomePage = () => {
-  const navigation = useNavigation();
+const WelcomePage = ({ navigation }) => {
   const isDarkMode = useTheme();
-  const flatListRef = useRef(null);
+  const backgroundColor = useTheme('background');
+  const textColor = useTheme('text');
+  const inMessages = useMemo(() => isFilterInMessages(), []);
+  const slides = useMemo(() => getSlides(inMessages), [inMessages]);
   const scrollX = useRef(new Animated.Value(0)).current;
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -75,34 +84,38 @@ const WelcomePage = () => {
     Animated.stagger(100, animations).start();
   }, [animatedValues]);
 
-  const onGetStarted = useCallback(async () => {
-    if (currentIndex !== slides.length - 1)
-      return flatListRef.current.scrollToIndex(
-        { index: slides.length - 1 },
-        { animated: true },
-      );
+  const onGetStarted = useCallback(() => {
+    // Never hold the user here because of storage: if saving fails, the only
+    // effect is that onboarding shows again on the next launch.
+    AsyncStorage.setItem(WELCOME_SHOWN_KEY, 'true').catch(() => {});
+    // replace, not navigate: swiping back from Home must not reopen onboarding.
+    navigation.replace('Home');
+  }, [navigation]);
 
+  const openSetup = useCallback(async () => {
     try {
-      await AsyncStorage.setItem(WELCOME_SHOWN_KEY, 'true');
-      navigation.navigate('Home');
-    } catch (e) {}
-  }, [navigation, currentIndex]);
-
-  const openSettings = useCallback(() => {
-    Linking.openURL('App-prefs:com.apple.MobileSMS');
-  }, []);
+      if (inMessages) {
+        await Linking.openURL('sms:');
+      } else {
+        await Linking.openSettings();
+      }
+    } catch (e) {
+      notifyError(t('tester.failed'), e?.message);
+    }
+  }, [inMessages]);
 
   const viewabilityConfig = useRef({
     viewAreaCoveragePercentThreshold: 50,
   }).current;
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    if (viewableItems.length > 0) setCurrentIndex(viewableItems[0].index);
+    if (viewableItems.length > 0) {
+      setCurrentIndex(viewableItems[0].index);
+    }
   }, []);
 
   const renderItem = useCallback(
     ({ item }) => {
-      const textColor = isDarkMode ? 'white' : 'black';
       const descriptionColor = isDarkMode ? 'rgba(255, 255, 255, 0.8)' : '#666';
 
       if (item.isSpecial) {
@@ -136,7 +149,8 @@ const WelcomePage = () => {
             <Animated.Text
               style={[
                 styles.title,
-                { color: textColor, marginTop: 10, fontSize: 28 },
+                styles.welcomeTitle,
+                { color: textColor },
                 createAnimatedStyle(2),
               ]}>
               {item.title}
@@ -164,47 +178,55 @@ const WelcomePage = () => {
         );
       }
 
+      const caption = (
+        <View style={styles.textContainer}>
+          <Text style={[styles.title, { color: textColor }]}>{item.title}</Text>
+          <Text style={[styles.description, { color: descriptionColor }]}>
+            {item.description}
+          </Text>
+        </View>
+      );
+
+      if (!item.image) {
+        return (
+          <ScrollView
+            style={styles.stepsSlide}
+            contentContainerStyle={styles.stepsSlideContent}>
+            <StepsCard
+              steps={slides.filter(slide => !slide.isSpecial)}
+              current={item.key}
+            />
+            {caption}
+          </ScrollView>
+        );
+      }
+
       return (
         <View style={styles.slide}>
-          {item.image ? (
-            <Image
-              source={item.image}
-              style={styles.image}
-              resizeMode="contain"
-            />
-          ) : (
-            <View style={styles.imagePlaceholder} />
-          )}
-          <View style={styles.textContainer}>
-            <Text style={[styles.title, { color: textColor }]}>
-              {item.title}
-            </Text>
-            <Text style={[styles.description, { color: descriptionColor }]}>
-              {item.description}
-            </Text>
-          </View>
+          <Image
+            source={item.image}
+            style={styles.image}
+            resizeMode="contain"
+          />
+          {caption}
         </View>
       );
     },
-    [isDarkMode, animatedValues],
+    [isDarkMode, textColor, slides, animatedValues],
   );
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: isDarkMode ? '#161A1D' : '#fff' }}>
+    <SafeAreaView style={[styles.screen, { backgroundColor }]}>
       <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
       <View style={styles.container}>
         {currentIndex !== 0 && (
           <Text
-            style={[
-              styles.mainTitle,
-              { color: isDarkMode ? 'white' : 'black' },
-            ]}>
+            accessibilityRole="header"
+            style={[styles.mainTitle, { color: textColor }]}>
             {t('welcome.howToSetup')}
           </Text>
         )}
         <FlatList
-          ref={flatListRef}
           data={slides}
           renderItem={renderItem}
           horizontal
@@ -225,13 +247,21 @@ const WelcomePage = () => {
           {currentIndex === slides.length - 1 && (
             <View style={styles.settingsButtonContainer}>
               <TouchableOpacity
+                accessibilityRole="button"
                 style={styles.settingsButton}
-                onPress={openSettings}>
+                onPress={openSetup}>
                 <Text style={styles.settingsButtonText}>
-                  {t('welcome.goToSettings')}
+                  {t(
+                    inMessages
+                      ? 'welcome.openMessages'
+                      : 'welcome.goToSettings',
+                  )}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.button} onPress={onGetStarted}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={styles.button}
+                onPress={onGetStarted}>
                 <Text style={styles.buttonText}>{t('welcome.getStarted')}</Text>
               </TouchableOpacity>
             </View>

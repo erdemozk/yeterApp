@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '@hooks';
 import { ActivityIndicator, StatusBar, View, StyleSheet } from 'react-native';
-import { Home, Welcome } from 'screens';
+import { Home, Tester, Welcome } from 'screens';
 import { WELCOME_SHOWN_KEY } from '_constants';
 import { NotifierWrapper } from 'react-native-notifier';
 import { NavigationContainer } from '@react-navigation/native';
@@ -12,14 +12,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 const Stack = createNativeStackNavigator();
 
 const LoadingScreen = () => {
-  const isDarkMode = useTheme();
+  const backgroundColor = useTheme('background');
+  const indicatorColor = useTheme('text');
   return (
-    <View
-      style={[
-        styles.loadingContainer,
-        { backgroundColor: isDarkMode ? '#161A1D' : '#fff' },
-      ]}>
-      <ActivityIndicator size="large" color={isDarkMode ? '#fff' : '#000'} />
+    <View style={[styles.loadingContainer, { backgroundColor }]}>
+      <ActivityIndicator size="large" color={indicatorColor} />
     </View>
   );
 };
@@ -54,6 +51,7 @@ const App = () => {
             screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Welcome" component={Welcome} />
             <Stack.Screen name="Home" component={Home} />
+            <Stack.Screen name="Tester" component={Tester} />
           </Stack.Navigator>
         </NavigationContainer>
       </NotifierWrapper>

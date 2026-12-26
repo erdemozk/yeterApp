@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet } from 'react-native';
 
 export default StyleSheet.create({
   container: {
@@ -23,5 +23,11 @@ export default StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '20%',
+  },
+  count: {
+    fontSize: 14,
+  },
+  disabled: {
+    opacity: 0.35,
   },
 });

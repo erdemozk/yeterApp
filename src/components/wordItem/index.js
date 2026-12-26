@@ -1,17 +1,18 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useTheme } from '@hooks';
+import { t } from 'utils';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import style from './style';
 
 const WordItem = ({
-  item,
+  word,
   mode,
   selectMode,
-  deleteWord,
-  selectedWords,
-  setSelectMode,
-  setSelectedWords,
+  isSelected,
+  onDelete,
+  onToggle,
+  onStartSelecting,
 }) => {
   const labelColor = useTheme('text');
   const mutedColor = useTheme('textColor');
@@ -24,8 +25,6 @@ const WordItem = ({
   const success = useTheme('success');
   const successSoft = useTheme('successSoft');
 
-  const isSelected =
-    selectMode && selectedWords.some(word => word.id === item.id);
   const isAllow = mode === 'allow';
 
   // Leading status badge: a selection checkbox while picking, otherwise a
@@ -39,30 +38,23 @@ const WordItem = ({
     badgeBackground = isSelected ? accentSoft : 'transparent';
   }
 
-  const handleOnLongPress = () => {
-    if (selectMode) {
-      return;
-    }
-    setSelectMode(true);
-    setSelectedWords([item]);
-  };
-
-  const handleOnPress = () => {
-    if (!selectMode) {
-      return deleteWord(item);
-    }
-    if (isSelected) {
-      setSelectedWords(selectedWords.filter(word => word.id !== item.id));
-    } else {
-      setSelectedWords([...selectedWords, item]);
-    }
-  };
+  const accessibilityProps = selectMode
+    ? {
+        accessibilityRole: 'checkbox',
+        accessibilityState: { checked: isSelected },
+      }
+    : {
+        accessibilityRole: 'button',
+        accessibilityHint: t('common.delete'),
+      };
 
   return (
     <TouchableOpacity
       activeOpacity={0.7}
-      onPress={handleOnPress}
-      onLongPress={handleOnLongPress}
+      onPress={() => (selectMode ? onToggle(word) : onDelete(word))}
+      onLongPress={selectMode ? undefined : () => onStartSelecting(word)}
+      accessibilityLabel={word}
+      {...accessibilityProps}
       style={[
         style.row,
         {
@@ -76,7 +68,7 @@ const WordItem = ({
       <Text
         numberOfLines={1}
         style={[style.word, { color: isSelected ? accentColor : labelColor }]}>
-        {item.title}
+        {word}
       </Text>
       {!selectMode && (
         <Icon name="trash-can-outline" size={18} color={mutedColor} />

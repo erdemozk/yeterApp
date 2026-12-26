@@ -6,43 +6,73 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Yeter is an **iOS SMS spam filter**. It targets Turkish gambling/betting spam (see `src/constants/defaultList.js` and `yeterMLData.json` for examples). The React Native app is only a management UI for a user-editable blocklist of keywords; the actual message filtering happens entirely in a native iOS **Message Filter Extension** (`ios/MessageFilterExtension/`), which the OS invokes for messages from unknown senders. The Android target is the unmodified RN template — **the core feature is iOS-only** (it depends on Apple's `IdentityLookup` framework).
 
+## Migration in progress: React Native → SwiftUI
+
+Two apps share the bundle id `com.ozkokdev.yeter`, the App Group and both extensions, so either one updates the other in place:
+
+- **`Yeter`** (`ios/Yeter/`, scheme `Yeter` in `yeterApp.xcodeproj`) — the SwiftUI app and the future. It uses `ios/Shared` directly and needs neither CocoaPods nor Metro.
+- **`yeterApp`** — the React Native app described further down. It will be removed (JS, npm, Pods, `android/`) once the SwiftUI app has been checked on a device. Do not add features to it.
+
+Ship only one of them, and archive the scheme you mean to ship.
+
 ## Commands
 
 ```bash
-npm start              # Start Metro bundler
-npm run ios            # Build & run on iOS simulator
-npm run android        # Build & run on Android emulator (UI only — no filtering)
-npm run lint           # ESLint (@react-native config)
-npm test               # Jest
-npx jest path/to/test  # Run a single test file
-npx jest -t "name"     # Run tests matching a name
+yarn install           # yarn.lock is the only lockfile
+yarn start             # Start Metro bundler
+yarn ios               # Build & run on iOS simulator
+yarn android           # Android template (UI only — no filtering)
+yarn lint              # ESLint (@react-native config)
+yarn test              # Jest
+yarn test src/screens/home   # One folder or file
+yarn test:native       # Host tests for ios/Shared (seconds, no simulator)
+yarn test:ui           # UI tests of the SwiftUI app (simulator, about 2 minutes)
+./ml/run.sh            # Generate data, train and evaluate the model
 ```
 
-iOS native dependencies use CocoaPods via Bundler: `cd ios && bundle install && bundle exec pod install`. After editing any native (Swift/Obj-C/Pods) code you must rebuild through Xcode or `npm run ios` — Metro fast-refresh only reloads JS.
+iOS dependencies use CocoaPods 1.16.2 or later (`cd ios && pod install`, or `bundle exec pod install`); older versions cannot open the project format. The minimum iOS version is 17.0 for every target, and the Podfile raises all pods to it because Xcode 27 rejects the targets React Native 0.73 asks for. After editing native code, rebuild through Xcode or `yarn ios` — Metro only reloads JS.
 
 ## Architecture: how the pieces connect
 
-The whole app is built around **one shared blocklist of words**, written by the RN app and read by the native filter extension. They communicate through a shared **App Group `UserDefaults`** — there is no JS-side persistence of the words.
+The decision logic lives once, in **`ios/Shared/`**, and is compiled into every target that needs it:
 
-- **App Group suite:** `group.com.ozkokdev.yeter.appgroup`. Opened by all three native pieces (`YeterNative.swift`, `MessageFilterExtension.swift`, and the report extension). Keys:
-  - `"words"` — `[String]`, the spam **blocklist** (single source of truth).
-  - `"allowWords"` — `[String]`, the **allowlist** of safe words; a match here force-allows a message even if a blocked word or the ML model would junk it.
-  - `"blockedTotal"` / `"blockedByKeyword"` / `"blockedByML"` — `Int` counters the extension bumps each time it junks a message (aggregate only — **no message content** is stored).
-  - `"reportedSpam"` — `[[String:String]]` of `{ text, label:"positive" }`, written by the report extension when the user reports a message; `"reportedCount"` is its `Int` tally. Intended to be folded back into `yeterMLData.json` to retrain (see `ml/README.md`).
-- **`YeterNative` native module** (`ios/YeterNative.swift`, bridged in `ios/YeterNative.m`): promise-based methods, each resolving with the full updated value. Blocklist: `getWords`, `addWord`, `addWords`, `removeWord`, `removeWords`. Allowlist (mirror): `getAllowWords`, `addAllowWord`, `addAllowWords`, `removeAllowWord`, `removeAllowWords`. Stats: `getStats` → `{total, byKeyword, byML, reported}`, `resetStats`, `getReportedSpam`. All JS access goes through `NativeModules.YeterNative`.
-- **`MessageFilterExtension`**: implements `ILMessageFilterQueryHandling`. For each unknown-sender message `offlineAction(for:)` runs the body (and each word) through `deobfuscate()`, then: (1) if any **allowlist** word matches → `.allow`; (2) else if any **blocklist** word matches → `.junk` (bump `blockedByKeyword`); (3) else if the bundled CoreML model `YeterML.mlmodel` (loaded once via `NaturalLanguage` / `NLModel`) predicts `"positive"` → `.junk` (bump `blockedByML`); (4) else `.allow`. Counters are written to the shared App Group via `recordBlock(...)`.
+- `TextNormalizer` — the single text normalization (case, Turkish accents, look-alike and invisible characters, leetspeak, split letters). Keyword matching, the model and model training all use it. **Changing it means retraining the model.**
+- `SpamEngine` — the whole decision, in order: allowed word → message like one the user marked safe → blocked word → message like one the user marked spam → ML model at `SpamModel.threshold`. Words of up to 4 characters match whole words only, so `bet` does not hit "sohbet"; longer words match anywhere.
+- `SpamModel` — the bundled classifier and its threshold. Tuned by `ml/`; change them together.
+- `SharedStore` — the App Group `UserDefaults` (`group.com.ozkokdev.yeter.appgroup`): `words`, `allowWords`, `defaultsVersion`, and `reportedSpam` (messages the user labelled, `[{text, label}]`, at most 500; the key name is historical).
+- `WordList` — adding, removing, seeding and searching the two word lists.
+- `DefaultWords` — the default and retired words. `src/constants/defaultList.js` is the React Native copy; `yarn test:native` fails when they differ.
+- `BlockCounters` — junked-message totals, never content. See the restriction below.
+
+**The filter extension cannot write to the App Group on a device.** iOS drops the writes silently; reads work, and the simulator allows both, which is misleading. Never design a feature that needs data from the filter extension. The counters are written to a shared keychain item as an open experiment (`STATS_DENEYI.md`), so a total of 0 means "unknown" and the UI must not present it as a fact.
+
+Who uses what:
+
+- **`MessageFilterExtension`** — a thin `ILMessageFilterQueryHandling` shell over `SpamEngine`. Runs for SMS/MMS from unknown senders. No network path.
+- **`ReportExtension`** — `ILClassificationUIExtension` for "Report Junk". Saves the message text as a spam sample and returns `.none`: there is no report destination, nothing leaves the device. The user enables it under Settings → Phone → SMS/Call Reporting. Not yet confirmed on a device.
+- **`YeterNative`** (`YeterNative.swift`, bridged in `YeterNative.m`) — the app's promise-based access to all of the above: list operations, `seedDefaults`, `getStats`/`resetStats`, `classifyMessage`, `addSample`/`getSamples`/`clearSamples`.
+
+`WordList.seed` (`seedDefaults` in JS) stores the default words on first install and removes the retired ones once per `DefaultWords.version`; it must be the first list call the app makes. A list the user emptied stays empty.
+
+Each bundle has its own `PrivacyInfo.xcprivacy`; update it when code starts using another required-reason API.
 
 ### ML model
-`ios/MessageFilterExtension/YeterML.mlmodel` is a text classifier bundled into the extension. `yeterMLData.json` (repo root) is its **training data** — an array of `{ text, label }` where `label` is `"positive"` (spam) or negative. The `.mlmodel` is the compiled artifact; regenerate it from the JSON if you change the training set. Note `yeterMLData.json` is currently untracked in git. **Feedback loop:** messages users report through the report extension accumulate in the App Group `reportedSpam` key (read via `YeterNative.getReportedSpam()`); periodically append them to `yeterMLData.json` and re-run `ml/` to sharpen the model on real field data.
+`YeterML.mlmodel` is trained by `ml/` from synthetic messages plus `yeterMLData.json` (real, hand-labelled). See `ml/README.md` for the evaluation and its limits. Messages users taught can be exported from the Tester screen as JSON in the same format.
 
-### Report extension (`ios/ReportExtension/`)
-An `ILClassificationUIExtension` (IdentityLookupUI) that hooks iOS's "Report Junk" flow. When a user reports a message through Yeter, `ClassificationViewController` captures the reported bodies into `reportedSpam` and returns `.reportJunk`. **It is a separate Xcode target that is not yet registered in `project.pbxproj`** — the source/Info.plist/entitlements are written and ready; see `ios/ReportExtension/README.md` for the one-time "New Target" wizard steps. Nothing leaves the device (no network/SMS report destination configured).
+### SwiftUI app structure
+- `Model/AppStore.swift` — the one `@Observable` store: lists, taught messages, counters. Views never touch `SharedStore`. Classification runs in the `Filter` actor, off the main thread.
+- `Model/Onboarding.swift` — reads the React Native "welcome shown" flag once, so people who update skip the introduction.
+- `Views/` — `HomeView`, `StatusCard`, `TesterView`, `WelcomeView`. System components and semantic colours only.
+- Strings are in `Localizable.xcstrings` (English and Turkish) under the same dotted keys as `strings.js`. Add both languages.
+- `ios/Yeter` and `ios/YeterUITests` are synchronized folders: new files join the target on their own. Files in `ios/Shared` must be added to each target by hand.
+- UI tests pass `--reset-store` to start from a fresh install; the code behind it exists only in Debug builds.
 
 ### React Native app structure
-- **Navigation** (`App.js`): native-stack with two screens, `Welcome` and `Home`. On launch, `App.js` reads the AsyncStorage flag `WELCOME_SHOWN_KEY` (`@yeter_welcome_shown`) to pick the initial route — first-run users see onboarding, returning users go straight to Home. (This flag lives in regular AsyncStorage, separate from the App-Group word store.)
-- **`screens/welcome`**: onboarding carousel (`slides.js`) that walks the user through enabling Yeter under iOS Settings → Messages → Unknown & Spam. The "Get Started" button sets `WELCOME_SHOWN_KEY` and navigates Home.
-- **`screens/home`**: manages **two** lists with one shared UI, flipped by a `SegmentedControl` (`mode` = `block` | `allow`). A `listApi` map picks which `YeterNative` methods the add/delete/select operations call. The blocklist seeds from `defaultList` on first run; the allowlist starts empty (with a hint). A `StatsHeader` on top shows the blocked-message counter, refreshed on focus and on `AppState` → `active` (long-press to reset). Supports add (`Alert.prompt`), single delete, search filtering, and multi-select (long-press) → `components/SelectBar` for bulk delete (now takes a `removeWords` callback so it works for either list).
-- **`components/`** (SearchBar, SelectBar, WordItem, **StatsHeader**, **SegmentedControl**) and **`elements/`** (AddButton) are presentational; each folder pairs an `index.js` with a `style.js`.
+- **Navigation** (`App.js`): native-stack with `Welcome`, `Home` and `Tester`. The AsyncStorage flag `WELCOME_SHOWN_KEY` picks the initial route.
+- **`screens/welcome`**: onboarding. `getSlides()` in `slides.js` returns the iOS 26+ path (Messages → Filters → Manage Filtering → Text Message Filter) or the older Settings path with screenshots.
+- **`screens/home`**: the blocklist and allowlist, one UI flipped by a `SegmentedControl`. Each list has its own state, and `sequence.js` drops results that arrive after a newer request. Search, "already exists" and lowercasing fold Turkish characters (`text.js`).
+- **`screens/tester`**: runs a pasted message through the real engine, shows the reason, and lets the user teach Yeter "spam" or "not spam". Taught messages can be shared as JSON or deleted.
+- **`components/`** and **`elements/`** are presentational; each folder pairs an `index.js` with a `style.js`.
 - **Theming**: `useTheme` hook (`src/hooks/useTheme`) reads the system color scheme via `useColorScheme()`. Call `useTheme('background')` to get a palette value from `src/constants/color.js`, or `useTheme()` (no arg) to get the `isDarkMode` boolean. There is no manual theme toggle — it follows the OS. Note `useTheme` is a hook: call it unconditionally at the top of a component, never inside a conditional/`&&`/ternary branch.
 - **Notifications**: use the `notifyError`/`notifySuccess`/`notifyInfo` helpers from `utils` (wrap `react-native-notifier`) rather than calling Notifier directly. Requires the app be wrapped in `NotifierWrapper` (done in `App.js`).
 - **Localization (i18n)**: all user-facing strings go through `t('key', { params })` from `utils` (`src/utils/i18n.js` + dictionaries in `src/utils/strings.js`). Dependency-free: the device language is resolved once at startup from iOS `SettingsManager` (`tr*` → Turkish, else English fallback). Add a key to **both** `en` and `tr` in `strings.js`; never hardcode a display string.
@@ -67,4 +97,5 @@ Each folder is a barrel (`index.js` re-exporting its members), so import like `i
 
 - `react-native-vector-icons` is disabled on iOS in `react-native.config.js` (fonts are linked manually in the Xcode project), so adding icon fonts requires touching the iOS project, not just JS.
 - Despite the `tsconfig.json`/TypeScript devDeps, all source is plain `.js`.
-- When adding a `YeterNative` method, update **three** places: `YeterNative.swift` (implementation), `YeterNative.m` (the `RCT_EXTERN_METHOD` declaration), and the JS caller.
+- When adding a `YeterNative` method, update `YeterNative.swift`, `YeterNative.m`, the mock in `jest.setup.js`, and the JS caller.
+- `SceneDelegate` in `AppDelegate.mm` moves React Native's window into the scene. iOS 27 terminates apps built with its SDK that do not use scenes.

@@ -1,7 +1,5 @@
-import Welcome from "./welcome";
-import Home from "./home";
+import Home from './home';
+import Tester from './tester';
+import Welcome from './welcome';
 
-export {
-  Welcome,
-  Home,
-};
+export { Home, Tester, Welcome };

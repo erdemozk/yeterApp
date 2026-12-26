@@ -3,6 +3,9 @@ import { StyleSheet, Dimensions } from 'react-native';
 const { width, height } = Dimensions.get('window');
 
 export default StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
   paginationContainer: {
     flexDirection: 'row',
     paddingVertical: 20,
@@ -36,6 +39,10 @@ export default StyleSheet.create({
     textAlign: 'center',
     marginBottom: 16,
   },
+  welcomeTitle: {
+    fontSize: 28,
+    marginTop: 10,
+  },
   description: {
     fontSize: 16,
     textAlign: 'center',
@@ -59,15 +66,18 @@ export default StyleSheet.create({
   },
   settingsButtonContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
+    alignItems: 'stretch',
+    gap: 12,
     paddingHorizontal: 20,
   },
   settingsButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: 'transparent',
     paddingVertical: 15,
     borderRadius: 25,
-    paddingHorizontal: 20,
+    paddingHorizontal: 10,
     borderWidth: 1,
     borderColor: '#3A76F0',
   },
@@ -75,18 +85,22 @@ export default StyleSheet.create({
     color: '#3A76F0',
     fontSize: 16,
     fontWeight: 'bold',
+    textAlign: 'center',
   },
   button: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#3A76F0',
     paddingVertical: 15,
+    paddingHorizontal: 10,
     borderRadius: 25,
-    width: '48%',
-    alignItems: 'center',
   },
   buttonText: {
     color: 'white',
     fontSize: 16,
     fontWeight: 'bold',
+    textAlign: 'center',
   },
   logoText: {
     fontSize: 48,
@@ -128,10 +142,49 @@ export default StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
-  imagePlaceholder: {
-    width: width * 0.8,
-    height: height * 0.4,
-    backgroundColor: '#f0f0f0',
-    borderRadius: 10,
+  stepsSlide: {
+    width: width,
+  },
+  stepsSlideContent: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 20,
+  },
+  stepsCard: {
+    alignSelf: 'stretch',
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 10,
+    gap: 8,
+    marginBottom: 20,
+  },
+  step: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'transparent',
+    borderRadius: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+  },
+  stepNumber: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  stepNumberText: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  stepTitle: {
+    flex: 1,
+    fontSize: 17,
+    fontWeight: '600',
+    marginRight: 8,
   },
 });

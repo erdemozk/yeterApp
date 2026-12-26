@@ -1,30 +1,49 @@
-export default [
-  'bet',
-  'vegas',
+// Words every new install starts with. Matching ignores case, Turkish accents
+// and common obfuscation (see ios/Shared/TextNormalizer.swift), and words of up
+// to four characters only match as a whole word. Keep entries specific to
+// gambling spam: the ML model covers the rest, and a blocked word overrides it.
+export const defaultList = [
+  'bahis',
+  'canlı casino',
   'freespin',
+  'freebet',
+  'deneme bonusu',
+  'hediyebonus',
   'bonanza',
-  'sweet',
+  'sugar rush',
+  'gates of olympus',
+  'aviator',
+  'betvip',
+  'norabahis',
+  'istekbet.site',
+  'liongiris.com',
+  '14aff.com',
+  'istek.me',
+  'bio2.in',
+  't1.t2m.io',
+];
+
+// Earlier defaults that also blocked everyday messages: "bet" hit "sohbet" and
+// "nöbet", "dice" hit "gidicem", "casino" hit hotel bookings, "vegas" hit talk
+// about films, and link shorteners are used by couriers and banks. They are
+// removed once from lists seeded by older versions.
+export const retiredDefaults = [
+  'bet',
   'free',
   'spin',
   'dice',
-  'betvip',
-  'aviator',
-  'hediyebonus',
-  'cutt.ly',
-  '14aff.com',
-  'bahsin',
-  'bahis',
   'slot',
-  'tinyurl.com',
-  'casino',
-  'discount',
-  'istek.me',
-  'istekbet.site',
-  'liongiris.com',
-  'rebrand.ly',
-  't1.t2m.io',
-  'norabahis',
-  'bio2.in',
+  'sweet',
   'sugar',
-  'rush'
+  'rush',
+  'discount',
+  'bahsin',
+  'vegas',
+  'casino',
+  'cutt.ly',
+  'tinyurl.com',
+  'rebrand.ly',
 ];
+
+// Bump when `retiredDefaults` changes so the clean-up runs again.
+export const DEFAULTS_VERSION = 2;

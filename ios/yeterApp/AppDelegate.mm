@@ -29,3 +29,20 @@
 }
 
 @end
+
+@implementation SceneDelegate
+
+// React Native 0.73 creates its window in the app delegate, before any scene
+// exists. Move that window into the scene once it connects.
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions
+{
+  if (![scene isKindOfClass:[UIWindowScene class]]) {
+    return;
+  }
+  AppDelegate *appDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+  self.window = appDelegate.window;
+  self.window.windowScene = (UIWindowScene *)scene;
+  [self.window makeKeyAndVisible];
+}
+
+@end

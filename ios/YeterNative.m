@@ -5,21 +5,14 @@
 //  Created by Erdem Özkök on 9.02.2024.
 //
 
-#import <Foundation/Foundation.h>
-#import "React/RCTBridgeModule.h"
-#import <React/RCTEventEmitter.h>
-#import <React/RCTViewManager.h>
+#import <React/RCTBridgeModule.h>
 
-@interface RCT_EXTERN_MODULE(YeterNative, RCTEventEmitter)
-
-RCT_EXTERN_METHOD(addWord:(NSString *)word
-                  withResolver:(RCTPromiseResolveBlock)resolve
-                  withRejecter:(RCTPromiseRejectBlock)reject)
+@interface RCT_EXTERN_MODULE(YeterNative, NSObject)
 
 RCT_EXTERN_METHOD(getWords:(RCTPromiseResolveBlock)resolve
                   withRejecter:(RCTPromiseRejectBlock)reject)
 
-RCT_EXTERN_METHOD(removeWord:(NSString *)word
+RCT_EXTERN_METHOD(addWord:(NSString *)word
                   withResolver:(RCTPromiseResolveBlock)resolve
                   withRejecter:(RCTPromiseRejectBlock)reject)
 
@@ -27,7 +20,17 @@ RCT_EXTERN_METHOD(addWords:(NSArray<NSString *> *)words
                   withResolver:(RCTPromiseResolveBlock)resolve
                   withRejecter:(RCTPromiseRejectBlock)reject)
 
+RCT_EXTERN_METHOD(removeWord:(NSString *)word
+                  withResolver:(RCTPromiseResolveBlock)resolve
+                  withRejecter:(RCTPromiseRejectBlock)reject)
+
 RCT_EXTERN_METHOD(removeWords:(NSArray<NSString *> *)words
+                  withResolver:(RCTPromiseResolveBlock)resolve
+                  withRejecter:(RCTPromiseRejectBlock)reject)
+
+RCT_EXTERN_METHOD(seedDefaults:(NSArray<NSString *> *)words
+                  retired:(NSArray<NSString *> *)retired
+                  version:(NSInteger)version
                   withResolver:(RCTPromiseResolveBlock)resolve
                   withRejecter:(RCTPromiseRejectBlock)reject)
 
@@ -56,7 +59,19 @@ RCT_EXTERN_METHOD(getStats:(RCTPromiseResolveBlock)resolve
 RCT_EXTERN_METHOD(resetStats:(RCTPromiseResolveBlock)resolve
                   withRejecter:(RCTPromiseRejectBlock)reject)
 
-RCT_EXTERN_METHOD(getReportedSpam:(RCTPromiseResolveBlock)resolve
+RCT_EXTERN_METHOD(classifyMessage:(NSString *)text
+                  withResolver:(RCTPromiseResolveBlock)resolve
+                  withRejecter:(RCTPromiseRejectBlock)reject)
+
+RCT_EXTERN_METHOD(addSample:(NSString *)text
+                  label:(NSString *)label
+                  withResolver:(RCTPromiseResolveBlock)resolve
+                  withRejecter:(RCTPromiseRejectBlock)reject)
+
+RCT_EXTERN_METHOD(getSamples:(RCTPromiseResolveBlock)resolve
+                  withRejecter:(RCTPromiseRejectBlock)reject)
+
+RCT_EXTERN_METHOD(clearSamples:(RCTPromiseResolveBlock)resolve
                   withRejecter:(RCTPromiseRejectBlock)reject)
 
 + (BOOL)requiresMainQueueSetup

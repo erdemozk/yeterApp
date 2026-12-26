@@ -35,6 +35,16 @@ const SegmentedControl = ({ segments, value, onChange }) => {
     }).start();
   }, [activeIndex, position]);
 
+  const labelColor = index =>
+    count < 2
+      ? '#FFFFFF'
+      : position.interpolate({
+          inputRange: segments.map((_, i) => i),
+          outputRange: segments.map((_, i) =>
+            i === index ? '#FFFFFF' : textColor,
+          ),
+        });
+
   return (
     <View
       style={[
@@ -66,6 +76,8 @@ const SegmentedControl = ({ segments, value, onChange }) => {
           key={segment.key}
           activeOpacity={0.8}
           onPress={() => onChange(segment.key)}
+          accessibilityRole="button"
+          accessibilityState={{ selected: index === activeIndex }}
           onLayout={
             index === 0
               ? e => setSegmentWidth(e.nativeEvent.layout.width)
@@ -73,20 +85,7 @@ const SegmentedControl = ({ segments, value, onChange }) => {
           }
           style={style.segment}>
           <Animated.Text
-            style={[
-              style.segmentText,
-              {
-                color:
-                  count < 2
-                    ? '#FFFFFF'
-                    : position.interpolate({
-                        inputRange: segments.map((_, i) => i),
-                        outputRange: segments.map((_, i) =>
-                          i === index ? '#FFFFFF' : textColor,
-                        ),
-                      }),
-              },
-            ]}>
+            style={[style.segmentText, { color: labelColor(index) }]}>
             {segment.label}
           </Animated.Text>
         </TouchableOpacity>

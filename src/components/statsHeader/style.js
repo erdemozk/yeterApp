@@ -49,6 +49,7 @@ export default StyleSheet.create({
   subtitle: {
     fontSize: 12,
     marginTop: 2,
+    textAlign: 'center',
   },
   chipsRow: {
     flexDirection: 'row',
@@ -94,6 +95,7 @@ export default StyleSheet.create({
     marginRight: 6,
   },
   compactLabel: {
+    flexShrink: 1,
     fontSize: 14,
     fontWeight: '700',
   },

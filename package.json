@@ -5,9 +5,11 @@
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
-    "lint": "eslint .",
+    "lint": "eslint App.js App.test.js index.js jest.setup.js src ml",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "test:native": "./ios/SharedTests/run.sh",
+    "test:ui": "xcodebuild test -project ios/yeterApp.xcodeproj -scheme Yeter -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -quiet"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.0.0",

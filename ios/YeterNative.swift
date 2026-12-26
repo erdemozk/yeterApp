@@ -1,148 +1,157 @@
 import Foundation
+import NaturalLanguage
 import React
 
+/// The JS side's only way into the data shared with the extensions.
+///
+/// React Native calls every method on this module's own serial queue, never on
+/// the main thread. That keeps the read-modify-write list updates safe and lets
+/// `classifyMessage` load the model without blocking the UI.
 @objc(YeterNative)
-class YeterNative: RCTEventEmitter {
-  
-    public static var shared:YeterNative?
-    private let userDefaults = UserDefaults(suiteName: "group.com.ozkokdev.yeter.appgroup")!
+final class YeterNative: NSObject {
 
-    override init() {
-        super.init()
-        YeterNative.shared = self
+    private lazy var model: NLModel? = SpamModel.loadBundled()
+
+    // MARK: - Blocklist
+
+    @objc(getWords:withRejecter:)
+    func getWords(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { SharedStore.words(SharedStore.Key.words, in: $0) }
     }
 
     @objc(addWord:withResolver:withRejecter:)
-    func addWord(word: NSString, resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        var wordsList = userDefaults.array(forKey: "words") as? [String] ?? []
-        let newWord = word as String
-        if !wordsList.contains(newWord) {
-            wordsList.append(newWord)
-            userDefaults.set(wordsList, forKey: "words")
-        }
-        resolve(wordsList)
-    }
-
-    @objc(getWords:withRejecter:)
-    func getWords(resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        let wordsList = userDefaults.array(forKey: "words") as? [String] ?? []
-        resolve(wordsList)
-    }
-
-    @objc(removeWord:withResolver:withRejecter:)
-    func removeWord(word: NSString, resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        var wordsList = userDefaults.array(forKey: "words") as? [String] ?? []
-        wordsList.removeAll { $0 == word as String }
-        userDefaults.set(wordsList, forKey: "words")
-        resolve(wordsList)
+    func addWord(word: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { WordList.add([word], to: SharedStore.Key.words, in: $0) }
     }
 
     @objc(addWords:withResolver:withRejecter:)
-    func addWords(words: [NSString], resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        var wordsList = userDefaults.array(forKey: "words") as? [String] ?? []
-        let wordsToAdd = words.map { $0 as String }
-        wordsList.append(contentsOf: wordsToAdd)
-        let uniqueWordsList = Array(Set(wordsList))
-        userDefaults.set(uniqueWordsList, forKey: "words")
-        resolve(uniqueWordsList)
+    func addWords(words: [String], resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { WordList.add(words, to: SharedStore.Key.words, in: $0) }
+    }
+
+    @objc(removeWord:withResolver:withRejecter:)
+    func removeWord(word: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { WordList.remove([word], from: SharedStore.Key.words, in: $0) }
     }
 
     @objc(removeWords:withResolver:withRejecter:)
-    func removeWords(words: [NSString], resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        var wordsList = userDefaults.array(forKey: "words") as? [String] ?? []
-        let wordsToRemove = Set(words.map { $0 as String })
-        wordsList.removeAll { wordsToRemove.contains($0) }
-        userDefaults.set(wordsList, forKey: "words")
-        resolve(wordsList)
+    func removeWords(words: [String], resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { WordList.remove(words, from: SharedStore.Key.words, in: $0) }
     }
 
-    // MARK: - Allowlist (safe words)
-    // Words the filter extension force-allows even if the blocklist or ML model
-    // would otherwise mark the message as spam. Stored under "allowWords" in the
-    // same App Group; the extension reads it before any junk decision.
+    @objc(seedDefaults:retired:version:withResolver:withRejecter:)
+    func seedDefaults(words: [String], retired: [String], version: Int, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { store in
+            let result = WordList.seed(words, retired: retired, version: version, in: store)
+            return ["words": result.words, "removed": result.removed]
+        }
+    }
+
+    // MARK: - Allowlist
 
     @objc(getAllowWords:withRejecter:)
-    func getAllowWords(resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        let wordsList = userDefaults.array(forKey: "allowWords") as? [String] ?? []
-        resolve(wordsList)
+    func getAllowWords(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { SharedStore.words(SharedStore.Key.allowWords, in: $0) }
     }
 
     @objc(addAllowWord:withResolver:withRejecter:)
-    func addAllowWord(word: NSString, resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        var wordsList = userDefaults.array(forKey: "allowWords") as? [String] ?? []
-        let newWord = word as String
-        if !wordsList.contains(newWord) {
-            wordsList.append(newWord)
-            userDefaults.set(wordsList, forKey: "allowWords")
-        }
-        resolve(wordsList)
+    func addAllowWord(word: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { WordList.add([word], to: SharedStore.Key.allowWords, in: $0) }
     }
 
     @objc(addAllowWords:withResolver:withRejecter:)
-    func addAllowWords(words: [NSString], resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        var wordsList = userDefaults.array(forKey: "allowWords") as? [String] ?? []
-        let wordsToAdd = words.map { $0 as String }
-        wordsList.append(contentsOf: wordsToAdd)
-        let uniqueWordsList = Array(Set(wordsList))
-        userDefaults.set(uniqueWordsList, forKey: "allowWords")
-        resolve(uniqueWordsList)
+    func addAllowWords(words: [String], resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { WordList.add(words, to: SharedStore.Key.allowWords, in: $0) }
     }
 
     @objc(removeAllowWord:withResolver:withRejecter:)
-    func removeAllowWord(word: NSString, resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        var wordsList = userDefaults.array(forKey: "allowWords") as? [String] ?? []
-        wordsList.removeAll { $0 == word as String }
-        userDefaults.set(wordsList, forKey: "allowWords")
-        resolve(wordsList)
+    func removeAllowWord(word: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { WordList.remove([word], from: SharedStore.Key.allowWords, in: $0) }
     }
 
     @objc(removeAllowWords:withResolver:withRejecter:)
-    func removeAllowWords(words: [NSString], resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        var wordsList = userDefaults.array(forKey: "allowWords") as? [String] ?? []
-        let wordsToRemove = Set(words.map { $0 as String })
-        wordsList.removeAll { wordsToRemove.contains($0) }
-        userDefaults.set(wordsList, forKey: "allowWords")
-        resolve(wordsList)
+    func removeAllowWords(words: [String], resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { WordList.remove(words, from: SharedStore.Key.allowWords, in: $0) }
     }
 
-    // MARK: - Blocked-message statistics
-    // Aggregate counters written by the Message Filter extension each time it
-    // junks a message. Read-only here (plus a reset). reportedCount is bumped by
-    // the report extension when the user reports a message through Yeter.
+    // MARK: - Statistics
 
     @objc(getStats:withRejecter:)
-    func getStats(resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        resolve([
-            "total": userDefaults.integer(forKey: "blockedTotal"),
-            "byKeyword": userDefaults.integer(forKey: "blockedByKeyword"),
-            "byML": userDefaults.integer(forKey: "blockedByML"),
-            "reported": userDefaults.integer(forKey: "reportedCount"),
-        ])
+    func getStats(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject, Self.stats)
     }
 
     @objc(resetStats:withRejecter:)
-    func resetStats(resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        userDefaults.set(0, forKey: "blockedTotal")
-        userDefaults.set(0, forKey: "blockedByKeyword")
-        userDefaults.set(0, forKey: "blockedByML")
-        resolve([
-            "total": 0,
-            "byKeyword": 0,
-            "byML": 0,
-            "reported": userDefaults.integer(forKey: "reportedCount"),
-        ])
+    func resetStats(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { store in
+            BlockCounters.reset()
+            return Self.stats(in: store)
+        }
     }
 
-    // Spam messages the user reported through Yeter's report extension, stored as
-    // [{ text, label: "positive" }]. Surfaced so they can later be folded back
-    // into yeterMLData.json to retrain the model (see ml/README.md feedback loop).
-    @objc(getReportedSpam:withRejecter:)
-    func getReportedSpam(resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        let reported = userDefaults.array(forKey: "reportedSpam") as? [[String: String]] ?? []
-        resolve(reported)
+    private static func stats(in store: UserDefaults) -> [String: Int] {
+        let counters = BlockCounters.read()
+        return [
+            "total": counters.total,
+            "byKeyword": counters.byKeyword,
+            "byML": counters.byML,
+            "bySample": counters.bySample,
+            "reported": SharedStore.samples(in: store).filter { $0.label == .spam }.count,
+            "wordCount": SharedStore.words(SharedStore.Key.words, in: store).count,
+        ]
     }
 
-    override func supportedEvents() -> [String]! {
-        return []
+    // MARK: - Message tester and samples
+
+    @objc(classifyMessage:withResolver:withRejecter:)
+    func classifyMessage(text: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { _ in
+            let verdict = SpamEngine.fromStore(model: model).evaluate(text)
+            return [
+                "isJunk": verdict.isJunk,
+                "reason": verdict.reason.rawValue,
+                "match": verdict.match ?? NSNull(),
+                "score": verdict.score ?? NSNull(),
+            ] as [String: Any]
+        }
+    }
+
+    @objc(addSample:label:withResolver:withRejecter:)
+    func addSample(text: String, label: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        guard let label = LabeledMessage.Label(rawValue: label) else {
+            reject("invalid_label", "A sample's label must be 'positive' or 'negative'.", nil)
+            return
+        }
+        withStore(resolve, reject) { store in
+            Self.dictionaries(SharedStore.addSamples([LabeledMessage(text: text, label: label)], in: store))
+        }
+    }
+
+    @objc(getSamples:withRejecter:)
+    func getSamples(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { Self.dictionaries(SharedStore.samples(in: $0)) }
+    }
+
+    @objc(clearSamples:withRejecter:)
+    func clearSamples(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        withStore(resolve, reject) { store in
+            SharedStore.clearSamples(in: store)
+            return Self.dictionaries(SharedStore.samples(in: store))
+        }
+    }
+
+    private static func dictionaries(_ samples: [LabeledMessage]) -> [[String: String]] {
+        samples.map { ["text": $0.text, "label": $0.label.rawValue] }
+    }
+
+    // MARK: - Helpers
+
+    /// Resolves with what `body` returns, or rejects when the App Group is missing.
+    private func withStore(_ resolve: RCTPromiseResolveBlock, _ reject: RCTPromiseRejectBlock, _ body: (UserDefaults) -> Any) {
+        guard let store = SharedStore.defaults else {
+            reject("app_group_unavailable", "The shared container \(SharedStore.appGroup) is unavailable.", nil)
+            return
+        }
+        resolve(body(store))
     }
 }

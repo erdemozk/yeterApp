@@ -11,9 +11,12 @@ const COLLAPSED_HEIGHT = 60;
 // measured content height and the card's border-box height.
 const CARD_BORDER = 2;
 
-// Shows how much spam Yeter has caught. Counts are written by the native Message
-// Filter extension into the shared App Group; the app only reads them.
-// Long-press resets the counter (confirmed by the caller via onReset).
+// Shows how much spam Yeter has caught, or how many words it blocks when that
+// is unknown. The Message Filter extension writes the counters and the app only
+// reads and resets them, but on a device iOS may not let the filter's writes
+// through (see ios/Shared/BlockCounters.swift). A total of 0 therefore means
+// "not known", never "nothing blocked", and must not be shown as a number.
+// Long-press resets a non-zero counter (confirmed by the caller via onReset).
 //
 // `collapseProgress` (an Animated.Value, 0 = expanded, 1 = minimized) is owned
 // by Home and driven by the list scroll position. As it grows the card folds
@@ -29,10 +32,10 @@ const StatsHeader = ({ stats, onReset, collapseProgress }) => {
   const chipBackground = useTheme('chipBackground');
   const shadowColor = useTheme('shadow');
 
-  const total = stats?.total ?? 0;
-  const byKeyword = stats?.byKeyword ?? 0;
-  const byML = stats?.byML ?? 0;
-  const reported = stats?.reported ?? 0;
+  const hasTotal = stats?.total > 0;
+  const number = hasTotal ? stats.total : stats?.wordCount ?? '–';
+  const label = hasTotal ? t('stats.label') : t('stats.wordsLabel');
+  const subtitle = hasTotal ? t('stats.subtitle') : t('stats.wordsSubtitle');
 
   // Natural height of the hero content, measured once it lays out; until then we
   // let the card auto-size (no animated height yet) so nothing flashes.
@@ -68,22 +71,30 @@ const StatsHeader = ({ stats, onReset, collapseProgress }) => {
     extrapolate: 'clamp',
   });
 
-  const renderChip = (key, icon, label) => (
+  const renderChip = (icon, text) => (
     <View
-      key={key}
       style={[
         style.chip,
         { backgroundColor: chipBackground, borderColor: cardBorder },
       ]}>
       <Icon name={icon} size={13} color={accentColor} style={style.chipIcon} />
-      <Text style={[style.chipText, { color: mutedColor }]}>{label}</Text>
+      <Text style={[style.chipText, { color: mutedColor }]}>{text}</Text>
+    </View>
+  );
+
+  const renderCompactStat = (icon, value) => (
+    <View style={style.compactStat}>
+      <Icon name={icon} size={13} color={accentColor} />
+      <Text style={[style.compactStatText, { color: mutedColor }]}>
+        {value}
+      </Text>
     </View>
   );
 
   return (
     <TouchableOpacity
-      activeOpacity={0.85}
-      onLongPress={onReset}
+      activeOpacity={hasTotal ? 0.85 : 1}
+      onLongPress={hasTotal ? onReset : undefined}
       style={style.pressWrap}>
       {/* Shadow layer — cannot also clip, so it stays a plain rounded box. */}
       <Animated.View
@@ -117,25 +128,31 @@ const StatsHeader = ({ stats, onReset, collapseProgress }) => {
             <View style={[style.badge, { backgroundColor: accentSoft }]}>
               <Icon name="shield-check" size={24} color={accentColor} />
             </View>
-            <Text style={[style.number, { color: accentColor }]}>{total}</Text>
-            <Text style={[style.label, { color: labelColor }]}>
-              {t('stats.label')}
-            </Text>
+            <Text style={[style.number, { color: accentColor }]}>{number}</Text>
+            <Text style={[style.label, { color: labelColor }]}>{label}</Text>
             <Text style={[style.subtitle, { color: mutedColor }]}>
-              {t('stats.subtitle')}
+              {subtitle}
             </Text>
             <View style={style.chipsRow}>
-              {renderChip(
-                'kw',
-                'key-variant',
-                t('stats.byKeyword', { count: byKeyword }),
+              {hasTotal ? (
+                <>
+                  {renderChip(
+                    'key-variant',
+                    t('stats.byKeyword', { count: stats.byKeyword }),
+                  )}
+                  {renderChip('brain', t('stats.byAI', { count: stats.byML }))}
+                  {renderChip(
+                    'school',
+                    t('stats.bySample', { count: stats.bySample }),
+                  )}
+                </>
+              ) : (
+                renderChip('brain', t('stats.aiFilter'))
               )}
-              {renderChip('ai', 'brain', t('stats.byAI', { count: byML }))}
-              {reported > 0 &&
+              {stats?.reported > 0 &&
                 renderChip(
-                  'rep',
                   'flag-variant',
-                  t('stats.reported', { count: reported }),
+                  t('stats.reported', { count: stats.reported }),
                 )}
             </View>
           </Animated.View>
@@ -150,24 +167,25 @@ const StatsHeader = ({ stats, onReset, collapseProgress }) => {
               <Icon name="shield-check" size={15} color={accentColor} />
             </View>
             <Text style={[style.compactNumber, { color: accentColor }]}>
-              {total}
+              {number}
             </Text>
-            <Text style={[style.compactLabel, { color: labelColor }]}>
-              {t('stats.label')}
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              style={[style.compactLabel, { color: labelColor }]}>
+              {label}
             </Text>
             <View style={style.compactSpacer} />
-            <View style={style.compactStat}>
-              <Icon name="key-variant" size={13} color={accentColor} />
-              <Text style={[style.compactStatText, { color: mutedColor }]}>
-                {byKeyword}
-              </Text>
-            </View>
-            <View style={style.compactStat}>
-              <Icon name="brain" size={13} color={accentColor} />
-              <Text style={[style.compactStatText, { color: mutedColor }]}>
-                {byML}
-              </Text>
-            </View>
+            {hasTotal ? (
+              <>
+                {renderCompactStat('key-variant', stats.byKeyword)}
+                {renderCompactStat('brain', stats.byML)}
+                {renderCompactStat('school', stats.bySample)}
+              </>
+            ) : (
+              renderCompactStat('brain', t('stats.aiFilter'))
+            )}
           </Animated.View>
         </Animated.View>
       </Animated.View>
